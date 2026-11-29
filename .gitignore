@@ -20,3 +20,5 @@ temp.errors
 cppconvertapp/build/
 cppconvertapp/*.exe
 cppconvertapp/*.csv
+
+build/
