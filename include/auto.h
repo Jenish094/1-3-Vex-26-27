@@ -17,6 +17,8 @@ void forty_point_right();
 
 void loading_routine();
 
+void turn_test();
+
 void skills_routine();
 
 void nodrive();

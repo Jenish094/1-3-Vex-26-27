@@ -41,13 +41,13 @@ void twenty_point_left() {
         toggle_auton();
 
         robot.move(-5, 127, 1000);
-        robot.turn(-90, 127, 1000);
+        robot.turn(-92, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
         
-        robot.move(-8, 80, 2000);
+        robot.move(-6, 80, 2000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
@@ -66,11 +66,19 @@ void twenty_point_left() {
 
         devices.Motors.MOTOR_SCORE_ROLL.set(0);
 
+        devices.Motors.MOTOR_SCORE_OPEN.set(20);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
         devices.Motors.MOTOR_CASCADE_11WR.set(-127);
         devices.Motors.MOTOR_CASCADE_11WL.set(-127);
         pros::delay(900);
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(-20);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
         isAuton = false;
 }
@@ -81,13 +89,13 @@ void twenty_point_right() {
         toggle_auton();
 
         robot.move(-5, 127, 1000);
-        robot.turn(90, 127, 1000);
+        robot.turn(94, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
         
-        robot.move(-8, 127, 2000);
+        robot.move(-6, 127, 2000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
@@ -95,7 +103,7 @@ void twenty_point_right() {
 
         devices.Motors.MOTOR_CASCADE_11WR.set(-127);
         devices.Motors.MOTOR_CASCADE_11WL.set(-127);
-        pros::delay(600);
+        pros::delay(1500);
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
@@ -106,6 +114,20 @@ void twenty_point_right() {
 
         devices.Motors.MOTOR_SCORE_ROLL.set(0);
 
+        devices.Motors.MOTOR_SCORE_OPEN.set(20);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
+        devices.Motors.MOTOR_CASCADE_11WR.set(-127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(-127);
+        pros::delay(100);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(-10);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
         isAuton = false;
 }
 
@@ -114,7 +136,7 @@ void thirty_point_left() {
 
         twenty_point_left();
 
-        robot.turn(58, 127, 1000);
+        robot.turn(50, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(127);
 
@@ -132,9 +154,9 @@ void thirty_point_left() {
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
-        robot.turn(-125, 127, 1000);
+        robot.turn(-110, 127, 1000);
 
-        robot.move(-6, 127, 1000);
+        robot.move(-7, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(30);
         pros::delay(500);
@@ -165,41 +187,49 @@ void thirty_point_right() {
 
         twenty_point_right();
 
-        robot.turn(-58, 127, 1000);
+        robot.turn(-47, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(127);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(-10);
-        pros::delay(500);
+        pros::delay(200);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
         robot.move(-11, 90, 1000);
 
         pros::delay(500);
 
-        robot.turn(125, 127, 1000);
-
-        devices.Motors.MOTOR_CASCADE_11WR.set(127);
-        devices.Motors.MOTOR_CASCADE_11WL.set(127);
-        pros::delay(2000);
-        devices.Motors.MOTOR_CASCADE_11WR.set(0);
-        devices.Motors.MOTOR_CASCADE_11WL.set(0);
-
-        robot.move(-6, 127, 1000);
+        
 
         devices.Motors.MOTOR_SCORE_OPEN.set(30);
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
+        devices.Motors.MOTOR_CASCADE_11WR.set(127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(127);
+        pros::delay(2500);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        robot.turn(130, 127, 1000);
+
+        robot.move(-8, 127, 1000);
+
         devices.Motors.MOTOR_CASCADE_11WR.set(-127);
         devices.Motors.MOTOR_CASCADE_11WL.set(-127);
-        pros::delay(600);
+        pros::delay(800);
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(-127);
 
         robot.move(2, 127, 1000);
+
+        devices.Motors.MOTOR_CASCADE_11WR.set(-127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(-127);
+        pros::delay(1500);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
 
         isAuton = false;
@@ -232,9 +262,9 @@ void forty_point_left() {
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
-        robot.turn(-90, 100, 1000);
+        robot.turn(-90, 127, 1000);
 
-        robot.move(-5, 100, 1000);
+        robot.move(-5, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(-127);
 
@@ -249,7 +279,8 @@ void forty_point_right() {
 
         robot.move(3, 127, 2000);
 
-        robot.turn(-55, 127, 1000);
+        robot.turn(-
+                60, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(-30);
         pros::delay(400);
@@ -257,7 +288,11 @@ void forty_point_right() {
 
         devices.Motors.MOTOR_SCORE_ROLL.set(127);
 
-        robot.move(-10, 127, 2000);
+        robot.move(-10, 127, 2000);\
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(30);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
         devices.Motors.MOTOR_CASCADE_11WR.set(127);
         devices.Motors.MOTOR_CASCADE_11WL.set(127);
@@ -265,13 +300,17 @@ void forty_point_right() {
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
-        devices.Motors.MOTOR_SCORE_OPEN.set(30);
-        pros::delay(500);
-        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+        
 
-        robot.turn(90, 100, 1000);
+        robot.turn(145, 100, 1000);
 
-        robot.move(-5, 100, 1000);
+        robot.move(-9, 100, 2000);
+
+        devices.Motors.MOTOR_CASCADE_11WR.set(-127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(-127);
+        pros::delay(900);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(-127);
 
@@ -343,10 +382,22 @@ void loading_routine(){
         isAuton = false;
 }
 
+void turn_test() {
+        isAuton = true;
+
+        robot.turn(90, 60, 3000);
+
+        isAuton = false;
+}
+
 void skills_routine() {
         isAuton = true; //need to add park to skills and try for a 30 point run (2 line pins)
 
-        //forty_point_right();
+        forty_point_right();
+
+        robot.move(12, 100, 3000);
+
+        robot.turn(-90, 100, 1000);
 
         loading_routine();
         

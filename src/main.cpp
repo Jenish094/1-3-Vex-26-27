@@ -38,6 +38,7 @@ void initialize(void) {
         {"30 Point Right", auton::thirty_point_right},
         {"40 Point Left", auton::forty_point_left},
         {"40 Point Right", auton::forty_point_right},
+        {"90 Degree Turn Test", auton::turn_test},
         {"Skills Routine", auton::skills_routine},
         // {"Recorded Routine", auton::recorded_routine},
         {"No Drive", auton::nodrive},
