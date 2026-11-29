@@ -289,7 +289,7 @@ void Robot::turn(double degrees, double maxSpeed, double timeoutMs) {
         const double targetHeading =
             static_cast<double>(globalHeading.load()) - degrees * degreesToRadians;
         const double headingTolerance = 2.0 * degreesToRadians;
-        const double headingKpDegrees = 1.2;
+        const double headingKpDegrees = 1.45;
         const std::uint32_t settleTimeMs = 150;
         std::uint32_t settledSince = 0;
         bool settling = false;
