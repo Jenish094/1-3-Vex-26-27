@@ -4,6 +4,31 @@
 #include "odom.hpp"
 #include "auto.h"
 #include <cmath>
+#include <cstdint>
+
+namespace {
+
+void driveForMilliseconds(int leftPower, int rightPower, std::uint32_t durationMs) {
+        devices.Motors.MOTOR_L1.set(leftPower);
+        devices.Motors.MOTOR_L2.set(leftPower);
+        devices.Motors.MOTOR_R1.set(rightPower);
+        devices.Motors.MOTOR_R2.set(rightPower);
+        pros::delay(durationMs);
+        devices.Motors.MOTOR_L1.set(0);
+        devices.Motors.MOTOR_L2.set(0);
+        devices.Motors.MOTOR_R1.set(0);
+        devices.Motors.MOTOR_R2.set(0);
+}
+
+void driveStraightForMilliseconds(int power, std::uint32_t durationMs) {
+        driveForMilliseconds(power, power, durationMs);
+}
+
+void turnForMilliseconds(int power, std::uint32_t durationMs) {
+        driveForMilliseconds(-power, power, durationMs);
+}
+
+} // namespace
 
 namespace auton {
 
@@ -35,19 +60,44 @@ void toggle_auton() {
         isAuton = false;
 }
 
+void toggle_noodom() {
+        isAuton = true;
+
+        devices.Motors.MOTOR_SCORE_ROLL.set(127);
+        devices.Motors.MOTOR_CASCADE_11WR.set(127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(127);
+        const std::uint32_t cascadeStart = pros::millis();
+        driveStraightForMilliseconds(-110, 450);
+        const std::uint32_t cascadeElapsed = pros::millis() - cascadeStart;
+        if (cascadeElapsed < 1500) {
+                pros::delay(1500 - cascadeElapsed);
+        }
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        devices.Motors.MOTOR_INTAKE_11W.set(127);
+        pros::delay(500);
+        devices.Motors.MOTOR_INTAKE_11W.set(0);
+        driveStraightForMilliseconds(110, 560);
+        driveStraightForMilliseconds(-110, 450);
+        driveStraightForMilliseconds(110, 560);
+
+        isAuton = false;
+}
+
 void twenty_point_left() {
         isAuton = true;
 
         toggle_auton();
 
         robot.move(-5, 127, 1000);
-        robot.turn(-92, 127, 1000);
+        robot.turn(-94, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
         
-        robot.move(-6, 80, 2000);
+        robot.move(-9, 127, 2000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
@@ -55,18 +105,14 @@ void twenty_point_left() {
 
         devices.Motors.MOTOR_CASCADE_11WR.set(-127);
         devices.Motors.MOTOR_CASCADE_11WL.set(-127);
-        pros::delay(600);
+        pros::delay(1500);
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
-
-        devices.Motors.MOTOR_SCORE_OPEN.set(-100);
-        pros::delay(70);
-        devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(-100);
         pros::delay(500);
 
-        robot.move(5, 127, 1000);
+        robot.move(3, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(0);
 
@@ -76,11 +122,11 @@ void twenty_point_left() {
 
         devices.Motors.MOTOR_CASCADE_11WR.set(-127);
         devices.Motors.MOTOR_CASCADE_11WL.set(-127);
-        pros::delay(900);
+        pros::delay(100);
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
-        devices.Motors.MOTOR_SCORE_OPEN.set(-20);
+        devices.Motors.MOTOR_SCORE_OPEN.set(-10);
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
@@ -133,6 +179,66 @@ void twenty_point_right() {
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
         isAuton = false;
+}
+
+namespace {
+
+void runTwentyPointNoOdom(int turnPower) {
+        isAuton = true;
+        toggle_noodom();
+        isAuton = true;
+
+        driveStraightForMilliseconds(-127, 560);
+        turnForMilliseconds(turnPower, 500);
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(10);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
+        driveStraightForMilliseconds(-127, 1000);
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(10);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
+        devices.Motors.MOTOR_CASCADE_11WR.set(-127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(-127);
+        pros::delay(1500);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        devices.Motors.MOTOR_SCORE_ROLL.set(-100);
+        pros::delay(500);
+
+        driveStraightForMilliseconds(127, 350);
+
+        devices.Motors.MOTOR_SCORE_ROLL.set(0);
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(20);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
+        devices.Motors.MOTOR_CASCADE_11WR.set(-127);
+        devices.Motors.MOTOR_CASCADE_11WL.set(-127);
+        pros::delay(100);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        devices.Motors.MOTOR_SCORE_OPEN.set(-10);
+        pros::delay(500);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
+        isAuton = false;
+}
+
+} // namespace
+
+void twenty_point_left_noodom() {
+        runTwentyPointNoOdom(127);
+}
+
+void twenty_point_right_noodom() {
+        runTwentyPointNoOdom(-127);
 }
 
 void thirty_point_left() {
