@@ -59,6 +59,10 @@ void twenty_point_left() {
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
+        devices.Motors.MOTOR_SCORE_OPEN.set(-100);
+        pros::delay(70);
+        devices.Motors.MOTOR_SCORE_OPEN.set(0);
+
         devices.Motors.MOTOR_SCORE_ROLL.set(-100);
         pros::delay(500);
 
@@ -95,7 +99,7 @@ void twenty_point_right() {
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
         
-        robot.move(-6, 127, 2000);
+        robot.move(-9, 127, 2000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
@@ -110,7 +114,7 @@ void twenty_point_right() {
         devices.Motors.MOTOR_SCORE_ROLL.set(-100);
         pros::delay(500);
 
-        robot.move(5, 127, 1000);
+        robot.move(3, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(0);
 
@@ -136,7 +140,9 @@ void thirty_point_left() {
 
         twenty_point_left();
 
-        robot.turn(50, 127, 1000);
+        robot.move(2, 127, 1000);
+
+        robot.turn(72, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_ROLL.set(127);
 
@@ -144,7 +150,7 @@ void thirty_point_left() {
         pros::delay(500);
         devices.Motors.MOTOR_SCORE_OPEN.set(0);
 
-        robot.move(-11, 90, 1000);
+        robot.move(-12, 75, 1000);
 
         pros::delay(500);
 
@@ -170,7 +176,7 @@ void thirty_point_left() {
 
         devices.Motors.MOTOR_SCORE_ROLL.set(-127);
 
-        robot.move(2, 127, 1000);
+        // robot.move(2, 127, 1000);
 
         devices.Motors.MOTOR_CASCADE_11WR.set(-127);
         devices.Motors.MOTOR_CASCADE_11WL.set(-127);
