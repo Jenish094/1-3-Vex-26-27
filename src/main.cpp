@@ -8,7 +8,7 @@
 extern const lv_img_dsc_t Logo_41103C_Blue;
 extern const lv_img_dsc_t Logo_41103C_Neutral;
 extern const lv_img_dsc_t Logo_41103C_Red;
-extern const lv_img_dsc_t Logo_41103C_Chinese;
+// extern const lv_img_dsc_t Logo_41103C_Chinese;
 
 rd::Image* white = nullptr;
 rd::Image* blue = nullptr;
@@ -23,7 +23,7 @@ void initialize(void) {
         white = new rd::Image(&Logo_41103C_Neutral, "WhiteLogo");
         blue = new rd::Image(&Logo_41103C_Blue, "BlueLogo");
         red = new rd::Image(&Logo_41103C_Red, "RedLogo");
-        chinese = new rd::Image(&Logo_41103C_Chinese, "ChineseLogo");
+        // chinese = new rd::Image(&Logo_41103C_Chinese, "ChineseLogo");
         devices.init();
         initializeRecorderTask();
         odomReset();  // Reset tracking wheels to 0,0
@@ -44,7 +44,7 @@ void initialize(void) {
         {"40_point_right", auton::forty_point_right},
         {"90 Degree Turn Test", auton::turn_test},
         {"Skills Routine", auton::skills_routine},
-        // {"Recorded Routine", auton::recorded_routine},
+        {"Recorded Routine", auton::recorded_routine},
         {"No Drive", auton::nodrive},
     });
         autonSelector->focus();

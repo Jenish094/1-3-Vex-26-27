@@ -5,6 +5,7 @@
 #include "macro.hpp"
 #include "odom.hpp"
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -57,14 +58,29 @@ enum ThreeWire
 
 struct MWrap
 {
+        enum class CommandMode : int
+        {
+                Brake = 0,
+                Power = 1,
+                AbsolutePosition = 2
+        };
+
         std::unique_ptr<pros::Motor> motor;
         pros_standard_port port;
         pros::motor_gearset_e_t gearset;
+        std::atomic<std::uint32_t> commandVersion;
+        std::atomic<int> commandModeValue;
+        std::atomic<int> commandValue;
+        std::atomic<int> commandVelocity;
 
         MWrap()
                 : motor(nullptr),
                   port(0),
-                  gearset(pros::E_MOTOR_GEAR_BLUE)
+                  gearset(pros::E_MOTOR_GEAR_BLUE),
+                  commandVersion(0),
+                  commandModeValue(static_cast<int>(CommandMode::Brake)),
+                  commandValue(0),
+                  commandVelocity(0)
         {
         }
 
@@ -72,7 +88,11 @@ struct MWrap
                        pros::motor_gearset_e_t motorGear = pros::E_MOTOR_GEAR_BLUE)
                 : motor(nullptr),
                   port(motorPort),
-                  gearset(motorGear)
+                  gearset(motorGear),
+                  commandVersion(0),
+                  commandModeValue(static_cast<int>(CommandMode::Brake)),
+                  commandValue(0),
+                  commandVelocity(0)
         {
         }
 
@@ -95,6 +115,10 @@ struct MWrap
         }
 
         void set(int speed);
+        void brake();
+        void move_relative(double position, int velocity);
+        void recordCommand(CommandMode mode, double value, int velocity);
+        void readCommand(CommandMode &mode, double &value, int &velocity) const;
 };
 
 struct MGWrap

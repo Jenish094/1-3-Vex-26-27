@@ -10,6 +10,7 @@ bool is_requested();
 bool start();
 void stop();
 void toggle();
+bool replay_commands(const char *samples);
 void create_button(lv_obj_t *parent);
 
 } // namespace recorder

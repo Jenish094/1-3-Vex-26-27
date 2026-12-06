@@ -89,9 +89,7 @@ void runDriverControls() {
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
         devices.Motors.MOTOR_SCORE_ROLL.set(0);
-        if (devices.Motors.MOTOR_SCORE_OPEN.motor) {
-            devices.Motors.MOTOR_SCORE_OPEN.motor->brake();
-        }
+        devices.Motors.MOTOR_SCORE_OPEN.brake();
     }
 
     if (a && !previousA && pinGrabState == PinGrabState::Idle &&
@@ -120,8 +118,7 @@ void runDriverControls() {
                 devices.Motors.MOTOR_CASCADE_11WR.set(0);
                 devices.Motors.MOTOR_CASCADE_11WL.set(0);
                 pinGrabState = PinGrabState::MovingWristDown;
-                devices.Motors.MOTOR_SCORE_OPEN.motor->move_relative(
-                    wristDownDegrees, 127);
+                devices.Motors.MOTOR_SCORE_OPEN.move_relative(wristDownDegrees, 127);
             } else {
                 const int power = error > 0.0f ? 127 : -127;
                 devices.Motors.MOTOR_CASCADE_11WR.set(power);

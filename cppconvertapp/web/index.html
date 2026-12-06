@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zankov's Drained wallet</title>
+  <title>4/12 12:21</title>
   <style>
     body { max-width: 760px; margin: 2rem auto; padding: 0 1rem; font: 16px system-ui, sans-serif; }
     label, button { display: block; margin-top: 1rem; }
@@ -13,9 +13,10 @@
   </style>
 </head>
 <body>
-  <h1>recording converter</h1>
-  <p>Select the odometry <code>recording.csv</code> file from the robot. The generated routine
-    follows the recorded path using odometry feedback.</p>
+  <h1>Autonomous Recording Converter</h1>
+  <p>Select the robot's <code>recording.csv</code>. Motor recordings generate a timed replay
+    using all nine motors and preserve the IMU-derived field pose in the recording. Legacy
+    pose-only recordings generate an odometry path follower.</p>
 
   <label for="recording">Recording CSV</label>
   <input id="recording" type="file" accept=".csv,text/csv">

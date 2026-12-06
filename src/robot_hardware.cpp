@@ -3,14 +3,74 @@
 #include "pros/misc.h"
 #include "pros/misc.hpp"
 
+#include <cmath>
+
 Hardware devices;
 
 void MWrap::set(int speed)
 {
         if (motor) {
-                speed == 0 ? motor->brake() : motor->move(speed);
+                if (speed == 0) {
+                        brake();
+                } else {
+                        motor->move(speed);
+                        recordCommand(CommandMode::Power, speed, 0);
+                }
         } else {
                 MWrap_Init();
+        }
+}
+
+void MWrap::brake()
+{
+        if (!motor) {
+                MWrap_Init();
+        }
+        motor->brake();
+        recordCommand(CommandMode::Brake, 0.0, 0);
+}
+
+void MWrap::move_relative(double position, int velocity)
+{
+        if (!motor) {
+                MWrap_Init();
+        }
+        const double targetPosition = motor->get_position() + position;
+        motor->move_relative(position, velocity);
+        recordCommand(CommandMode::AbsolutePosition, targetPosition, velocity);
+}
+
+void MWrap::recordCommand(CommandMode mode, double value, int velocity)
+{
+        commandVersion.fetch_add(1, std::memory_order_acq_rel);
+        commandModeValue.store(static_cast<int>(mode), std::memory_order_relaxed);
+        commandValue.store(
+            mode == CommandMode::AbsolutePosition
+                ? static_cast<int>(std::lround(value * 100.0))
+                : static_cast<int>(std::lround(value)),
+            std::memory_order_relaxed
+        );
+        commandVelocity.store(velocity, std::memory_order_relaxed);
+        commandVersion.fetch_add(1, std::memory_order_release);
+}
+
+void MWrap::readCommand(CommandMode &mode, double &value, int &velocity) const
+{
+        while (true) {
+                const std::uint32_t version = commandVersion.load(std::memory_order_acquire);
+                if (version & 1U) continue;
+
+                const int modeValue = commandModeValue.load(std::memory_order_relaxed);
+                const int valueRaw = commandValue.load(std::memory_order_relaxed);
+                const int velocityValue = commandVelocity.load(std::memory_order_relaxed);
+                if (version != commandVersion.load(std::memory_order_acquire)) continue;
+
+                mode = static_cast<CommandMode>(modeValue);
+                value = mode == CommandMode::AbsolutePosition
+                    ? static_cast<double>(valueRaw) / 100.0
+                    : static_cast<double>(valueRaw);
+                velocity = velocityValue;
+                return;
         }
 }
 

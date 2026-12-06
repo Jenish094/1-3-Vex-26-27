@@ -13,81 +13,41 @@ const char *file_name = "/usd/rd_auton.txt";
 // ============================= SD Card Saving ============================= //
 
 void rd::Selector::sd_save() {
-	FILE *save_file;
+	if (!pros::usd::is_installed()) return;
 
-	// Ensure the file exists
-	save_file = fopen(file_name, "a");
-	fclose(save_file);
-
-	// Open in read mode
-	save_file = fopen(file_name, "r");
-	if (!save_file) return;
-
-	// Get file size
-	fseek(save_file, 0L, SEEK_END);
-	int file_size = ftell(save_file);
-	rewind(save_file);
-
-	char new_text[file_size];
-	char line[256];
-	char saved_selector[256];
-
-	new_text[0] = '\0'; // THIS IS VERY IMPORTANT
-
-	// Find and remove keys for our selector
-	while (fgets(line, 256, save_file)) {
-		sscanf(line, "%[^:] \n", saved_selector);
-		if (saved_selector == this->name) continue;
-		strcat(new_text, line);
+	std::string retainedLines;
+	FILE *save_file = fopen(file_name, "r");
+	if (save_file) {
+		char line[256];
+		while (fgets(line, sizeof(line), save_file)) {
+			const std::string savedLine(line);
+			const std::size_t colon = savedLine.find(':');
+			if (colon == std::string::npos ||
+			    savedLine.substr(0, colon) != this->name) {
+				retainedLines += savedLine;
+			}
+		}
+		fclose(save_file);
 	}
 
-	fclose(save_file);
 	save_file = fopen(file_name, "w");
-	fputs(new_text, save_file);
-
-	// Write save data
-	if (selected_routine != nullptr) {
-		const char *selector_name = this->name.c_str();
-		const char *routine_name = selected_routine->name.c_str();
-
-		char file_data[strlen(selector_name) + strlen(routine_name) + 2];
-		sprintf(file_data, "%s: %s\n", selector_name, routine_name);
-		fputs(file_data, save_file);
+	if (!save_file) {
+		std::printf("Dashboard: could not save %s.\n", file_name);
+		return;
 	}
-
-	fclose(save_file);
-}
-
-void rd::Selector::sd_load() {
-	FILE *save_file;
-	save_file = fopen(file_name, "r");
-	if (!save_file) return;
-
-	// Read contents
-	char line[256];
-	char saved_selector[256];
-	char saved_name[256];
-
-	while (fgets(line, 256, save_file)) {
-		sscanf(line, "%[^:]: %[^\n\0]", saved_selector, saved_name);
-		if (saved_selector == this->name) break;
-	}
-
-	fclose(save_file);
-
-	// None selected or not our selector
-	if (strcmp(saved_name, "") == 0 || saved_selector != this->name) {
+	if (std::fwrite(retainedLines.data(), 1, retainedLines.size(), save_file) !=
+	    retainedLines.size()) {
+		std::printf("Dashboard: failed while writing %s.\n", file_name);
+		fclose(save_file);
 		return;
 	}
 
-	// Press button for selected auton
-	for (int id = 0; id < lv_obj_get_child_cnt(routine_list); id++) {
-		lv_obj_t *list_child = lv_obj_get_child(routine_list, id);
-		if (list_child == nullptr) continue;
-		if (strcmp(lv_list_get_btn_text(routine_list, list_child), saved_name) != 0) continue;
-		lv_event_send(list_child, LV_EVENT_CLICKED, selected_routine);
-		break;
+	if (selected_routine != nullptr &&
+	    std::fprintf(save_file, "%s: %s\n", this->name.c_str(),
+	                 selected_routine->name.c_str()) < 0) {
+		std::printf("Dashboard: failed while writing %s.\n", file_name);
 	}
+	fclose(save_file);
 }
 
 // ============================== UI Callbacks ============================== //
@@ -334,13 +294,6 @@ rd::Selector::Selector(std::string name, std::vector<routine_t> new_routines) {
 
 	recorder::create_button(view->obj);
 
-	if (pros::usd::is_installed()) {
-		lv_obj_t *save_icon = lv_label_create(list_btns);
-		lv_obj_add_style(save_icon, &style_text_medium, 0);
-		lv_obj_add_style(save_icon, &style_text_centered, 0);
-		lv_label_set_text(save_icon, LV_SYMBOL_SD_CARD "\nSD");
-	}
-
 	// ----------------------------- Add autons ----------------------------- //
 
 	for (routine_t routine : new_routines) {
@@ -381,7 +334,6 @@ rd::Selector::Selector(std::string name, std::vector<routine_t> new_routines) {
 		lv_obj_clear_flag(pg_up_btn, LV_OBJ_FLAG_HIDDEN);
 	}
 
-	if (pros::usd::is_installed()) sd_load();
 }
 
 // ============================= Other Methods ============================= //

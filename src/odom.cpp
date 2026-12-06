@@ -15,6 +15,7 @@ constexpr double driveKp = 5.0;
 constexpr double driveKi = 0.45;
 constexpr double driveKd = 0.5;
 constexpr double headingKp = 1.0;
+constexpr double turnAngleScale = 90.0 / 85.5;
 std::atomic<bool> odometryResetRequested(false);
 
 double clampValue(double value, double minimum, double maximum) {
@@ -287,10 +288,11 @@ void Robot::turn(double degrees, double maxSpeed, double timeoutMs) {
             std::min(timeoutMs, static_cast<double>(std::numeric_limits<std::uint32_t>::max())));
         const std::uint32_t startTime = pros::millis();
         const double targetHeading =
-            static_cast<double>(globalHeading.load()) - degrees * degreesToRadians;
+            static_cast<double>(globalHeading.load()) -
+            degrees * turnAngleScale * degreesToRadians;
         const double headingTolerance = 2.0 * degreesToRadians;
         const double headingKpDegrees = 1.45;
-        const std::uint32_t settleTimeMs = 150;
+        const std::uint32_t settleTimeMs = 130;
         std::uint32_t settledSince = 0;
         bool settling = false;
 

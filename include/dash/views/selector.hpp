@@ -112,7 +112,6 @@ class Selector {
 	rd::Selector::routine_t *selected_routine;
 
 	void sd_save();
-	void sd_load();
 
 	void run_callbacks();
 
