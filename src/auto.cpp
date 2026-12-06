@@ -57,6 +57,9 @@ void toggle_auton() {
         robot.move(-4, 110, 1000);
         robot.move(5, 110, 1000);
 
+        robot.move(-5, 127, 1000);
+
+
         isAuton = false;
 }
 
@@ -90,7 +93,6 @@ void twenty_point_left() {
 
         toggle_auton();
 
-        robot.move(-5, 127, 1000);
         robot.turn(-94, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
@@ -142,7 +144,6 @@ void twenty_point_right() {
 
         toggle_auton();
 
-        robot.move(-5, 127, 1000);
         robot.turn(90, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
