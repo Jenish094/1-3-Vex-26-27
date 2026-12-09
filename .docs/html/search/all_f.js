@@ -13,11 +13,10 @@ var searchData=
   ['rd_5fview_5ft_10',['rd_view_t',['../group__core.html#gaac30b45d648de30e2c32b1d8cac99d75',1,'core.h']]],
   ['recording_20file_11',['Recording file',['../autonomous_recording.html#autotoc_md4',1,'']]],
   ['recording_20system_12',['Autonomous Recording System',['../autonomous_recording.html',1,'']]],
-  ['recording_20to_20route_13',['Conversion: recording to route',['../autonomous_recording.html#autotoc_md5',1,'']]],
+  ['recording_20to_20c_13',['Conversion: recording to C++',['../autonomous_recording.html#autotoc_md5',1,'']]],
   ['repository_14',['Source repository',['../index.html#autotoc_md19',1,'']]],
   ['robot_15',['Robot',['../class_robot.html',1,'']]],
   ['robot_16',['Adding a generated route to the robot',['../autonomous_recording.html#autotoc_md7',1,'']]],
   ['robot_20and_20brain_17',['Robot and brain',['../index.html#autotoc_md10',1,'']]],
-  ['route_18',['route',['../autonomous_recording.html#autotoc_md5',1,'Conversion: recording to route'],['../autonomous_recording.html#autotoc_md6',1,'Playback: following the route']]],
-  ['route_20to_20the_20robot_19',['Adding a generated route to the robot',['../autonomous_recording.html#autotoc_md7',1,'']]]
+  ['route_20to_20the_20robot_18',['Adding a generated route to the robot',['../autonomous_recording.html#autotoc_md7',1,'']]]
 ];

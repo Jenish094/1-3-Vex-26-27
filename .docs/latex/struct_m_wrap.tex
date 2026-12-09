@@ -1,5 +1,14 @@
 \doxysection{MWrap Struct Reference}
 \hypertarget{struct_m_wrap}{}\label{struct_m_wrap}\index{MWrap@{MWrap}}
+\doxysubsubsection*{Public Types}
+\begin{DoxyCompactItemize}
+\item 
+\Hypertarget{struct_m_wrap_a7a1aefcba4e64e6e3c66203f98d44266}\label{struct_m_wrap_a7a1aefcba4e64e6e3c66203f98d44266} 
+enum class {\bfseries Command\+Mode} : int \{ {\bfseries Brake} = 0
+, {\bfseries Power} = 1
+, {\bfseries Absolute\+Position} = 2
+ \}
+\end{DoxyCompactItemize}
 \doxysubsubsection*{Public Member Functions}
 \begin{DoxyCompactItemize}
 \item 
@@ -9,11 +18,26 @@
 \Hypertarget{struct_m_wrap_ab3e5b06f6550d486c56a726ebbacfdc1}\label{struct_m_wrap_ab3e5b06f6550d486c56a726ebbacfdc1} 
 void {\bfseries MWrap\+\_\+\+Init} ()
 \item 
+\Hypertarget{struct_m_wrap_a4ed9a0ea93db968d923e37b8363724a0}\label{struct_m_wrap_a4ed9a0ea93db968d923e37b8363724a0} 
+double {\bfseries get\+\_\+temperature} () const
+\item 
 \Hypertarget{struct_m_wrap_a6a896e2c36658083a46a8ff569a04494}\label{struct_m_wrap_a6a896e2c36658083a46a8ff569a04494} 
 void {\bfseries operator=} (pros::\+\+Motor motor\+Value)
 \item 
 \Hypertarget{struct_m_wrap_a2f6bcf8e90fa806c3c45418a49508f6a}\label{struct_m_wrap_a2f6bcf8e90fa806c3c45418a49508f6a} 
 void {\bfseries set} (int speed)
+\item 
+\Hypertarget{struct_m_wrap_a34589f2d590ef0dc9bdbd9085743885e}\label{struct_m_wrap_a34589f2d590ef0dc9bdbd9085743885e} 
+void {\bfseries brake} ()
+\item 
+\Hypertarget{struct_m_wrap_aae84c0c93d69e26140c877ab1824be38}\label{struct_m_wrap_aae84c0c93d69e26140c877ab1824be38} 
+void {\bfseries move\+\_\+relative} (double position, int velocity)
+\item 
+\Hypertarget{struct_m_wrap_a0f6115f8f1c1234b7f35b1abf93bbabd}\label{struct_m_wrap_a0f6115f8f1c1234b7f35b1abf93bbabd} 
+void {\bfseries record\+Command} (Command\+Mode mode, double value, int velocity)
+\item 
+\Hypertarget{struct_m_wrap_a12f2f21693b853bd7e02d7fea0338c91}\label{struct_m_wrap_a12f2f21693b853bd7e02d7fea0338c91} 
+void {\bfseries read\+Command} (Command\+Mode \&mode, double \&value, int \&velocity) const
 \end{DoxyCompactItemize}
 \doxysubsubsection*{Public Attributes}
 \begin{DoxyCompactItemize}
@@ -26,6 +50,18 @@ pros\+\_\+standard\+\_\+port {\bfseries port}
 \item 
 \Hypertarget{struct_m_wrap_ac64cfa9dc30832cf939b84107e1e4c8d}\label{struct_m_wrap_ac64cfa9dc30832cf939b84107e1e4c8d} 
 pros::\+motor\+\_\+gearset\+\_\+e\+\_\+t {\bfseries gearset}
+\item 
+\Hypertarget{struct_m_wrap_afb3b1fb93c65fd9aee98b02a6a2ddc3e}\label{struct_m_wrap_afb3b1fb93c65fd9aee98b02a6a2ddc3e} 
+std::\+atomic$<$ std::\+uint32\+\_\+t $>$ {\bfseries command\+Version}
+\item 
+\Hypertarget{struct_m_wrap_aa92f1d37c118e809c4241b092bde51d8}\label{struct_m_wrap_aa92f1d37c118e809c4241b092bde51d8} 
+std::\+atomic$<$ int $>$ {\bfseries command\+Mode\+Value}
+\item 
+\Hypertarget{struct_m_wrap_a98fed66f060ca0d9e5785430f1555135}\label{struct_m_wrap_a98fed66f060ca0d9e5785430f1555135} 
+std::\+atomic$<$ int $>$ {\bfseries command\+Value}
+\item 
+\Hypertarget{struct_m_wrap_a793f4658ca71e58f490b33de02f33d13}\label{struct_m_wrap_a793f4658ca71e58f490b33de02f33d13} 
+std::\+atomic$<$ int $>$ {\bfseries command\+Velocity}
 \end{DoxyCompactItemize}
 
 

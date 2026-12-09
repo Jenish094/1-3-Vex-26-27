@@ -1,9 +1,9 @@
 \chapter{Autonomous Recording System }
 \hypertarget{autonomous_recording}{}\label{autonomous_recording}\index{Autonomous Recording System@{Autonomous Recording System}}
 \hypertarget{autonomous_recording_autotoc_md0}{}\doxysubsection{\texorpdfstring{The short version}{The short version}}\label{autonomous_recording_autotoc_md0}
-The autonomous recording system follows the route the robot actually drove. While driving, two passive tracking wheels and the inertial sensor feed the odometry task. Odometry estimates the robot\textquotesingle{}s field position and heading, and the recorder writes that pose to the micro\+SD card at a 10 ms interval. A separate converter later turns the recording into C++ code. During autonomous, the path follower uses fresh odometry readings to steer toward those points.
+While driving, two passive tracking wheels and the inertial sensor feed the odometry task. Odometry estimates the robot\textquotesingle{}s field position and heading, and the recorder writes that pose and telemetry/\+commands for all nine motors to the micro\+SD card at a 10 ms interval. The web converter turns the recording into C++ code that replays motor commands at their recorded times.
 
-It does not record joystick inputs or save drivetrain motor power. It records the measured result of driving, then follows that measured path with feedback.\hypertarget{autonomous_recording_autotoc_md1}{}\doxysubsection{\texorpdfstring{Data path}{Data path}}\label{autonomous_recording_autotoc_md1}
+Motor position, velocity, and voltage are logged as telemetry. Motor brake, power, and position-\/target commands are also logged. For power commands, playback uses the recorded measured motor velocity to better match the pace of the original drive. The live IMU heading is compared with the recorded heading, and a bounded correction is applied to powered drivetrain motors to reduce turn drift. Playback caps readings at each motor\textquotesingle{}s cartridge RPM limit and holds the last valid speed when telemetry spikes beyond that limit. Brake and position targets are replayed directly. Playback does not correct translation against the recorded field position; surface conditions and starting position can still change the resulting route.\hypertarget{autonomous_recording_autotoc_md1}{}\doxysubsection{\texorpdfstring{Data path}{Data path}}\label{autonomous_recording_autotoc_md1}
 
 \begin{DoxyCode}{0}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
@@ -24,8 +24,8 @@ It does not record joystick inputs or save drivetrain motor power. It records th
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Recorder\ writes\ a\ pose\ row\ about\ \ \ |}
-\DoxyCodeLine{|\ every\ 10\ ms\ to\ /usd/recording.csv\ \ |}
+\DoxyCodeLine{|\ Recorder\ writes\ pose\ and\ all\ motor\ |}
+\DoxyCodeLine{|\ data\ every\ 10\ ms\ to\ the\ SD\ card\ \ \ |}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
@@ -36,14 +36,14 @@ It does not record joystick inputs or save drivetrain motor power. It records th
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Converter\ filters\ redundant\ poses\ |}
-\DoxyCodeLine{|\ and\ emits\ route\ waypoints\ in\ C++\ \ \ |}
+\DoxyCodeLine{|\ Converter\ preserves\ motor\ commands|}
+\DoxyCodeLine{|\ and\ emits\ timestamped\ C++\ playback|}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
 \DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Path\ follower\ compares\ live\ pose\ \ |}
-\DoxyCodeLine{|\ with\ the\ route\ and\ steers\ motors\ \ |}
+\DoxyCodeLine{|\ Routine\ replays\ all\ motor\ commands|}
+\DoxyCodeLine{|\ at\ their\ recorded\ timestamps\ \ \ \ \ \ |}
 \DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
 
 \end{DoxyCode}
@@ -67,77 +67,33 @@ The rotation sensors report a cumulative position, not just movement that occurr
 We do {\bfseries{not}} fill missed odometry movement with drivetrain motor encoders. Those encoders are not used to calculate field pose: on turns, wheel slip, and longer runs their readings are not a sufficiently dependable substitute for the passive tracking wheels. If the tracking sensors themselves lose movement or the wheels slip, this code has no drivetrain-\/encoder fallback to reconstruct it. The IMU continues to supply heading change, but it cannot recover unknown translation by itself.
 
 Built-\/in motor encoders can still be useful for other mechanisms, where the task is a local position such as moving our wrist or cascade and does not require the drivetrain\textquotesingle{}s field-\/position accuracy. For example, the driver wrist macro reads it\textquotesingle{}s motor\textquotesingle{}s position to control its wrist movement. That use is separate from odometry; it does not feed the recorded X/\+Y path.\hypertarget{autonomous_recording_autotoc_md4}{}\doxysubsection{\texorpdfstring{Recording file}{Recording file}}\label{autonomous_recording_autotoc_md4}
-The persistent recorder task waits for a start request. It checks that a micro\+SD card is installed, starts odometry, opens {\ttfamily /\+usd/\+recording.csv} in write mode, writes a header, and then appends a row on each loop. Starting a new recording overwrites the previous file. Each row is flushed after writing; stopping the request closes the file on the recorder task\textquotesingle{}s next iteration.
+The persistent recorder task waits for a start request. It checks that a micro\+SD card is installed, starts odometry, opens {\ttfamily /\+usd/\+recording.csv} in write mode, writes a header, and then appends a row every 10 ms. Starting a new recording overwrites the previous file. Each row contains timestamp, field X/\+Y, IMU-\/derived heading in radians, and position, velocity, measured voltage, and the active command mode/\+value/\+velocity for all nine motors. Each row is flushed after writing; stopping the request closes the file on the recorder task\textquotesingle{}s next iteration.
 
 
 \begin{DoxyCode}{0}
-\DoxyCodeLine{timestamp\_ms,x\_in,y\_in,heading\_rad}
-\DoxyCodeLine{0,0.0000,0.0000,0.000000}
+\DoxyCodeLine{timestamp\_ms,x\_in,y\_in,heading\_rad,left\_front\_position\_deg,left\_front\_velocity\_rpm,left\_front\_voltage\_mv,left\_front\_command\_mode,left\_front\_command\_value,left\_front\_command\_velocity,...}
+\DoxyCodeLine{0,0.0000,0.0000,0.000000,...}
 
 \end{DoxyCode}
 
 
-{\ttfamily x\+\_\+in} and {\ttfamily y\+\_\+in} are inches. {\ttfamily heading\+\_\+rad} is the odometry heading in radians. The recorded values are estimates, not ground-\/truth measurements. Starting pose, wheel alignment, calibration, surface traction, and physical wheel contact all affect the result.
+{\ttfamily x\+\_\+in} and {\ttfamily y\+\_\+in} are inches. {\ttfamily heading\+\_\+rad} is the odometry heading in radians, calculated using the IMU and tracking wheels. Command mode {\ttfamily 0} is brake, {\ttfamily 1} is power, and {\ttfamily 2} is an absolute position target. The recorded values are estimates, not ground-\/truth measurements. Starting pose, wheel alignment, calibration, surface traction, and physical wheel contact all affect the result.
 
-The recorder API is implemented in {\ttfamily src/\+recorder.\+cpp}. The start/\+stop button can be created with {\ttfamily recorder::\+create\+\_\+button(...)}, but that function is not currently called by the robot\textquotesingle{}s dashboard initialization. The recorder task is initialized from {\ttfamily src/\+main.\+cpp}; the recorder is asked to stop when the robot is disabled or enters autonomous mode.\hypertarget{autonomous_recording_autotoc_md5}{}\doxysubsection{\texorpdfstring{Conversion: recording to route}{Conversion: recording to route}}\label{autonomous_recording_autotoc_md5}
-The desktop utility in {\ttfamily cppconvertapp} reads the CSV and ignores malformed or non-\/finite rows. It retains the first valid pose, then keeps another pose when it differs from the last retained pose by at least 1 inch of translation or 0.\+12 radians of heading. The result is a shorter route that keeps meaningful changes without carrying every sample into the generated source.
+The recorder API is implemented in {\ttfamily src/\+recorder.\+cpp}. Its start/\+stop button is part of the autonomous selector dashboard. The recorder task is initialized from {\ttfamily src/\+main.\+cpp}; the recorder is asked to stop when the robot is disabled or enters autonomous mode. Selecting a routine saves that choice to the SD card, but the selector does not read SD files during dashboard startup.\hypertarget{autonomous_recording_autotoc_md5}{}\doxysubsection{\texorpdfstring{Conversion: recording to C++}{Conversion: recording to C++}}\label{autonomous_recording_autotoc_md5}
+The desktop utility in {\ttfamily cppconvertapp} and the web converter read the same CSV format and ignore malformed or non-\/finite rows. For current recordings, both preserve every timestamp, all nine motor commands, and each motor\textquotesingle{}s measured RPM in generated C++, so motor changes are not filtered away. The generated routine initializes odometry from the first recorded field pose, starts the odometry task, and replays the motor commands at the recorded timestamps, using measured RPM for power-\/driven motors.
 
-The converter is separate from the sensor-\/unit conversion in {\ttfamily odom.\+cpp}:
+The converter is separate from sensor-\/unit conversion in {\ttfamily odom.\+cpp}:
 
 
 \begin{DoxyItemize}
 \item {\ttfamily odom.\+cpp} converts rotation-\/sensor centidegrees into wheel distance and combines wheel and IMU deltas into a field pose.
-\item {\ttfamily cppconvertapp} converts recorded field poses into route points and C++ source.
+\item {\ttfamily cppconvertapp} converts recorded field poses and motor commands into C++ source.
 \end{DoxyItemize}
 
-The converter writes X/\+Y coordinates to two decimal places. With at least two retained points it generates a call to {\ttfamily robot.\+follow(...)}. The timeout is the larger of 15 seconds and the last recording timestamp plus 5 seconds. Timestamps set this overall timeout; playback does not reproduce the original timing or speed profile. Heading helps decide whether to retain a sample, but the follower receives X/\+Y points and infers its initial heading from the first route segment. A recording that reduces to one point cannot produce a driving route.\hypertarget{autonomous_recording_autotoc_md6}{}\doxysubsection{\texorpdfstring{Playback: following the route}{Playback: following the route}}\label{autonomous_recording_autotoc_md6}
-{\ttfamily Robot::\+follow} reads the generated waypoints and uses the live odometry pose while driving. It finds the closest point on the route, chooses a target about 10 inches farther along, then calculates forward and steering power. It repeats this about every 10 ms. The drivetrain is stopped when the robot reaches the end condition or the timeout expires.
+The IMU-\/derived heading is stored for every sample and used to initialize field odometry for replay. During replay, the live IMU heading provides bounded correction to powered drivetrain commands when the robot deviates from the recorded heading. Translation is not corrected against the recorded field position; place the robot at the same starting position and orientation, and expect surface conditions or wheel slip to cause path drift.
 
-
-\begin{DoxyCode}{0}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Set\ odometry\ to\ the\ first\ point\ \ \ |}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+\ \ \ \ \ \ +-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Read\ current\ X,\ Y,\ and\ heading\ \ \ |<-\/-\/-\/-\/-\/|\ Not\ complete:\ read\ pose\ again|}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+\ \ \ \ \ \ +-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Find\ nearest\ point\ on\ the\ route\ \ |}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Select\ a\ target\ about\ 10\ in\ ahead|}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Calculate\ forward\ and\ turn\ power|}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Command\ drivetrain;\ wait\ \string~10\ ms\ |}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ v}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ At\ route\ end\ or\ timed\ out?\ \ \ \ \ \ \ |}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ |\ yes\ \ \ \ \ \ \ \ \ \ \ \ \ |\ no}
-\DoxyCodeLine{\ \ \ \ \ \ \ \ \ \ v\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ +-\/-\/-\/-\/-\/>\ Not\ complete:\ read\ pose\ again}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-\DoxyCodeLine{|\ Stop\ drivetrain\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ |}
-\DoxyCodeLine{+-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/-\/+}
-
-\end{DoxyCode}
-
-
-The follower can correct some error by steering toward the route, but it cannot remove odometry drift or guarantee identical motion on every surface. Its return value reports whether the route was accepted and setup succeeded; timeout is not currently reported as a separate failure.\hypertarget{autonomous_recording_autotoc_md7}{}\doxysubsection{\texorpdfstring{Adding a generated route to the robot}{Adding a generated route to the robot}}\label{autonomous_recording_autotoc_md7}
+Legacy pose-\/only CSV files remain supported. They are converted to a reduced X/\+Y route for {\ttfamily robot.\+follow(...)}, which uses live odometry feedback and infers heading from the first route segment.\hypertarget{autonomous_recording_autotoc_md6}{}\doxysubsection{\texorpdfstring{Dashboard SD-\/card startup}{Dashboard SD-\/card startup}}\label{autonomous_recording_autotoc_md6}
+The selector avoids SD file reads during dashboard construction so card contents cannot delay or interrupt the initial screen. Choosing a routine may still save it to {\ttfamily /\+usd/\+rd\+\_\+auton.txt}; the dashboard does not automatically restore that selection at startup.\hypertarget{autonomous_recording_autotoc_md7}{}\doxysubsection{\texorpdfstring{Adding a generated route to the robot}{Adding a generated route to the robot}}\label{autonomous_recording_autotoc_md7}
 After converting the csv into a cpp file, the function can be either copied and pasted into an autonomous routine in auto.\+cpp or the direct file can be placed into ./\+src and referenced in \doxylink{auto_8h_source}{auto.\+h} as a routine \hypertarget{autonomous_recording_autotoc_md8}{}\doxysubsection{\texorpdfstring{Source files}{Source files}}\label{autonomous_recording_autotoc_md8}
 
 \begin{DoxyItemize}
