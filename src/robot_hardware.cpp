@@ -3,8 +3,6 @@
 #include "pros/misc.h"
 #include "pros/misc.hpp"
 
-#include <cmath>
-
 Hardware devices;
 
 void MWrap::set(int speed)
@@ -14,7 +12,6 @@ void MWrap::set(int speed)
                         brake();
                 } else {
                         motor->move(speed);
-                        recordCommand(CommandMode::Power, speed, 0);
                 }
         } else {
                 MWrap_Init();
@@ -27,7 +24,6 @@ void MWrap::brake()
                 MWrap_Init();
         }
         motor->brake();
-        recordCommand(CommandMode::Brake, 0.0, 0);
 }
 
 void MWrap::move_relative(double position, int velocity)
@@ -35,43 +31,7 @@ void MWrap::move_relative(double position, int velocity)
         if (!motor) {
                 MWrap_Init();
         }
-        const double targetPosition = motor->get_position() + position;
         motor->move_relative(position, velocity);
-        recordCommand(CommandMode::AbsolutePosition, targetPosition, velocity);
-}
-
-void MWrap::recordCommand(CommandMode mode, double value, int velocity)
-{
-        commandVersion.fetch_add(1, std::memory_order_acq_rel);
-        commandModeValue.store(static_cast<int>(mode), std::memory_order_relaxed);
-        commandValue.store(
-            mode == CommandMode::AbsolutePosition
-                ? static_cast<int>(std::lround(value * 100.0))
-                : static_cast<int>(std::lround(value)),
-            std::memory_order_relaxed
-        );
-        commandVelocity.store(velocity, std::memory_order_relaxed);
-        commandVersion.fetch_add(1, std::memory_order_release);
-}
-
-void MWrap::readCommand(CommandMode &mode, double &value, int &velocity) const
-{
-        while (true) {
-                const std::uint32_t version = commandVersion.load(std::memory_order_acquire);
-                if (version & 1U) continue;
-
-                const int modeValue = commandModeValue.load(std::memory_order_relaxed);
-                const int valueRaw = commandValue.load(std::memory_order_relaxed);
-                const int velocityValue = commandVelocity.load(std::memory_order_relaxed);
-                if (version != commandVersion.load(std::memory_order_acquire)) continue;
-
-                mode = static_cast<CommandMode>(modeValue);
-                value = mode == CommandMode::AbsolutePosition
-                    ? static_cast<double>(valueRaw) / 100.0
-                    : static_cast<double>(valueRaw);
-                velocity = velocityValue;
-                return;
-        }
 }
 
 MWrap::~MWrap(void) = default;
@@ -85,35 +45,42 @@ MGWrap::MGWrap(MWrap* first, MWrap* second, MWrap* third, float scale)
 
 void Hardware::LoadPeripherals(void)
 {
-        MGroups.DT_L = {&Motors.MOTOR_L1, &Motors.MOTOR_L2, nullptr};
-        MGroups.DT_R = {&Motors.MOTOR_R1, &Motors.MOTOR_R2, nullptr, 0.97f};
-        MGroups.MOTORGROUP_INTAKE = {&Motors.MOTOR_INTAKE_11W, nullptr, nullptr};
+        MGroups.DT_L = {&Motors.LEFT_FRONT, &Motors.LEFT_MIDDLE, &Motors.LEFT_REAR};
+        MGroups.DT_R = {&Motors.RIGHT_FRONT, &Motors.RIGHT_MIDDLE, &Motors.RIGHT_REAR};
 
-        Pneumatics.PNEUMATIC = std::make_unique<pros::adi::Pneumatics>('B', false);
+        Pneumatics.BRAKE = std::make_unique<pros::adi::Pneumatics>(BRAKE_PORT, false);
+        Pneumatics.CLAW = std::make_unique<pros::adi::Pneumatics>(CLAW_PORT, false);
         PRIMARY_CONTROLLER = std::make_unique<pros::Controller>(
                 pros::controller_id_e_t::E_CONTROLLER_MASTER);
         SECONDARY_CONTROLLER = std::make_unique<pros::Controller>(
                 pros::controller_id_e_t::E_CONTROLLER_PARTNER);
 
-        Odom.VerticalWheel = std::make_unique<pros::Rotation>(odom_vertical);
-        Odom.HorizontalWheel = std::make_unique<pros::Rotation>(odom_horizontal);
-        Sensors.IMU = std::make_unique<pros::Imu>(imu);
-        Sensors.CascadeEncoder = std::make_unique<pros::Rotation>(cascade_encoder);
-        Sensors.ToggleOptical = std::make_unique<pros::Optical>(optical);
-        Macros.flipToggleHeight = std::make_unique<FlipToggleHeight>();
+        Sensors.IMU = std::make_unique<pros::Imu>(IMU_PORT);
+        Sensors.LEFT_ODOM = std::make_unique<pros::Rotation>(LEFT_ODOM_PORT);
+        Sensors.RIGHT_ODOM = std::make_unique<pros::Rotation>(RIGHT_ODOM_PORT);
+        Sensors.BACK_ODOM = std::make_unique<pros::Rotation>(BACK_ODOM_PORT);
+        Sensors.LIFT_ROTATION = std::make_unique<pros::Rotation>(LIFT_ROTATION_PORT);
+        Sensors.LEFT_DISTANCE = std::make_unique<pros::Distance>(LEFT_DISTANCE_PORT);
+        Sensors.RIGHT_DISTANCE = std::make_unique<pros::Distance>(RIGHT_DISTANCE_PORT);
+        Sensors.COLOUR_SENSOR = std::make_unique<pros::Optical>(COLOUR_SENSOR_PORT);
+        Sensors.AI_VISION = std::make_unique<pros::AIVision>(AI_VISION_PORT);
+        Sensors.LEFT_LIMIT = std::make_unique<pros::adi::DigitalIn>(LEFT_LIMIT_PORT);
+        Sensors.RIGHT_LIMIT = std::make_unique<pros::adi::DigitalIn>(RIGHT_LIMIT_PORT);
 }
 
 Hardware::Hardware(void)
         : Motors{
-                  MWrap(motor_left_front, pros::E_MOTOR_GEAR_BLUE),
-                  MWrap(motor_left_rear, pros::E_MOTOR_GEAR_BLUE),
-                  MWrap(motor_right_front, pros::E_MOTOR_GEAR_BLUE),
-                  MWrap(motor_right_rear, pros::E_MOTOR_GEAR_BLUE),
-                  MWrap(motor_intake_11W, pros::E_MOTOR_GEAR_GREEN),
-                  MWrap(motor_cascade_11WR, pros::E_MOTOR_GEAR_GREEN),
-                  MWrap(motor_cascade_11WL, pros::E_MOTOR_GEAR_GREEN),
-                  MWrap(motor_score_open, pros::E_MOTOR_GEAR_GREEN),
-                  MWrap(motor_score_roll, pros::E_MOTOR_GEAR_GREEN)}
+                  MWrap(LEFT_FRONT_PORT, pros::E_MOTOR_GEAR_BLUE),
+                  MWrap(LEFT_MIDDLE_PORT, pros::E_MOTOR_GEAR_GREEN),  // 5.5W
+                  MWrap(LEFT_REAR_PORT, pros::E_MOTOR_GEAR_BLUE),
+                  MWrap(RIGHT_FRONT_PORT, pros::E_MOTOR_GEAR_BLUE),
+                  MWrap(RIGHT_MIDDLE_PORT, pros::E_MOTOR_GEAR_GREEN), // 5.5W
+                  MWrap(RIGHT_REAR_PORT, pros::E_MOTOR_GEAR_BLUE),
+                  MWrap(LIFT_LEFT_PORT, pros::E_MOTOR_GEAR_GREEN), // 11W
+                  MWrap(LIFT_RIGHT_PORT, pros::E_MOTOR_GEAR_GREEN), // 11W
+                  MWrap(TOGGLE_LEFT_PORT, pros::E_MOTOR_GEAR_GREEN), // 5.5W
+                  MWrap(TOGGLE_RIGHT_PORT, pros::E_MOTOR_GEAR_GREEN) // 5.5W
+                }
 {
 }
 
@@ -121,31 +88,20 @@ void Hardware::init(void)
 {
         LoadPeripherals();
 
-        for (MWrap* motor : {&Motors.MOTOR_L1, &Motors.MOTOR_L2,
-                             &Motors.MOTOR_R1, &Motors.MOTOR_R2,
-                             &Motors.MOTOR_CASCADE_11WR,
-                             &Motors.MOTOR_CASCADE_11WL,
-                             &Motors.MOTOR_INTAKE_11W,
-                             &Motors.MOTOR_SCORE_OPEN,
-                             &Motors.MOTOR_SCORE_ROLL}) {
+        for (MWrap* motor : {&Motors.LEFT_FRONT, &Motors.LEFT_MIDDLE,
+                             &Motors.LEFT_REAR, &Motors.RIGHT_FRONT,
+                             &Motors.RIGHT_MIDDLE, &Motors.RIGHT_REAR,
+                             &Motors.LIFT_LEFT, &Motors.LIFT_RIGHT,
+                             &Motors.TOGGLE_LEFT, &Motors.TOGGLE_RIGHT}) {
                 motor->MWrap_Init();
         }
 
-        Odom.VerticalWheel->set_reversed(true);
-        Odom.VerticalWheel->reset_position();
-        Odom.VerticalWheel->reset();
-        Odom.HorizontalWheel->set_reversed(false);
-        Odom.HorizontalWheel->reset_position();
-        Odom.HorizontalWheel->reset();
-
-        Sensors.CascadeEncoder->set_reversed(false);
-        Sensors.CascadeEncoder->reset_position();
-        Sensors.ToggleOptical->set_led_pwm(100);
+        Sensors.LEFT_ODOM->reset_position();
+        Sensors.RIGHT_ODOM->reset_position();
+        Sensors.BACK_ODOM->reset_position();
+        Sensors.LIFT_ROTATION->reset_position();
+        Sensors.COLOUR_SENSOR->set_led_pwm(100);
         Sensors.IMU->reset(true);
-
-        globalXIn = 0.0f;
-        globalYIn = 0.0f;
-        globalHeading = 0.0f;
 }
 
 Hardware::~Hardware(void) = default;

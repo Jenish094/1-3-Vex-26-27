@@ -18,13 +18,9 @@ extern "C" {
 }
 #endif
 
-#include "odom.hpp"
 #include "autonSelector.hpp"
 #include "controls.h"
-#include "recorder.hpp"
 
 extern bool isAuton;
-
-void initRecorderTask(void);
 
 #endif  // _PROS_MAIN_H_

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.18.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>41103C 26/27: include/recorder.hpp Source File</title>
+<title>41103C 26/27: Hardware Map</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="codefolding.js"></script>
 <script type="text/javascript" src="clipboard.js"></script>
@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', codefold.init);
   </div>
 </div>
 <script type="text/javascript">
-document.addEventListener('DOMContentLoaded',() => { initNavTree('recorder_8hpp_source.html','',''); });
+document.addEventListener('DOMContentLoaded',() => { initNavTree('hardware_map.html','',''); });
 </script>
 <div id="container">
 <div id="doc-content">
@@ -110,33 +110,42 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('recorder_8hpp_
 </div>
 </div>
 
-<div class="header">
-  <div class="headertitle"><div class="title">recorder.hpp</div></div>
+<div><div class="header">
+  <div class="headertitle"><div class="title">Hardware Map </div></div>
 </div><!--header-->
 <div class="contents">
-<div class="fragment"><div class="line"><a id="l00001" name="l00001"></a><span class="lineno">    1</span><span class="preprocessor">#pragma once</span></div>
-<div class="line"><a id="l00002" name="l00002"></a><span class="lineno">    2</span> </div>
-<div class="line"><a id="l00003" name="l00003"></a><span class="lineno">    3</span><span class="preprocessor">#include &quot;liblvgl/lvgl.h&quot;</span></div>
-<div class="line"><a id="l00004" name="l00004"></a><span class="lineno">    4</span> </div>
-<div class="line"><a id="l00005" name="l00005"></a><span class="lineno">    5</span><span class="keyword">namespace </span>recorder {</div>
-<div class="line"><a id="l00006" name="l00006"></a><span class="lineno">    6</span> </div>
-<div class="line"><a id="l00007" name="l00007"></a><span class="lineno">    7</span><span class="comment">// Records the robot pose from the odometry task to the SD card.</span></div>
-<div class="line"><a id="l00008" name="l00008"></a><span class="lineno">    8</span><span class="keywordtype">bool</span> is_recording();</div>
-<div class="line"><a id="l00009" name="l00009"></a><span class="lineno">    9</span><span class="keywordtype">bool</span> is_requested();</div>
-<div class="line"><a id="l00010" name="l00010"></a><span class="lineno">   10</span><span class="keywordtype">bool</span> start();</div>
-<div class="line"><a id="l00011" name="l00011"></a><span class="lineno">   11</span><span class="keywordtype">void</span> stop();</div>
-<div class="line"><a id="l00012" name="l00012"></a><span class="lineno">   12</span><span class="keywordtype">void</span> toggle();</div>
-<div class="line"><a id="l00013" name="l00013"></a><span class="lineno">   13</span><span class="keywordtype">bool</span> replay_commands(<span class="keyword">const</span> <span class="keywordtype">char</span> *samples);</div>
-<div class="line"><a id="l00014" name="l00014"></a><span class="lineno">   14</span><span class="keywordtype">void</span> create_button(lv_obj_t *parent);</div>
-<div class="line"><a id="l00015" name="l00015"></a><span class="lineno">   15</span> </div>
-<div class="line"><a id="l00016" name="l00016"></a><span class="lineno">   16</span>} <span class="comment">// namespace recorder</span></div>
-</div><!-- fragment --></div><!-- contents -->
+<div class="textblock"><p>The PROS smart-port values below are read from <span class="tt">StandardPorts</span> in <span class="tt"><a class="el" href="robot__hardware_8hpp_source.html">include/robot_hardware.hpp</a></span> each time Doxygen processes this page.</p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Motor  </th><th class="markdownTableHeadRight">Power  </th><th class="markdownTableHeadRight">Smart port  </th><th class="markdownTableHeadNone">PROS gearset  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">LEFT_FRONT  </td><td class="markdownTableBodyRight">11W  </td><td class="markdownTableBodyRight">1  </td><td class="markdownTableBodyNone">600RPM  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">LEFT_MIDDLE  </td><td class="markdownTableBodyRight">5.5W  </td><td class="markdownTableBodyRight">2  </td><td class="markdownTableBodyNone">200RPM  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">LEFT_REAR  </td><td class="markdownTableBodyRight">11W  </td><td class="markdownTableBodyRight">3  </td><td class="markdownTableBodyNone">600RPM  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">RIGHT_FRONT  </td><td class="markdownTableBodyRight">11W  </td><td class="markdownTableBodyRight">4  </td><td class="markdownTableBodyNone">600RPM  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">RIGHT_MIDDLE  </td><td class="markdownTableBodyRight">5.5W  </td><td class="markdownTableBodyRight">5  </td><td class="markdownTableBodyNone">200RPM  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">RIGHT_REAR  </td><td class="markdownTableBodyRight">11W  </td><td class="markdownTableBodyRight">6  </td><td class="markdownTableBodyNone">600RPM  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">LIFT_LEFT  </td><td class="markdownTableBodyRight">11W  </td><td class="markdownTableBodyRight">16  </td><td class="markdownTableBodyNone">600RPM  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">LIFT_RIGHT  </td><td class="markdownTableBodyRight">11W  </td><td class="markdownTableBodyRight">17  </td><td class="markdownTableBodyNone">600RPM  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">TOGGLE_LEFT  </td><td class="markdownTableBodyRight">5.5W  </td><td class="markdownTableBodyRight">18  </td><td class="markdownTableBodyNone">200RPM  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">TOGGLE_RIGHT  </td><td class="markdownTableBodyRight">5.5W  </td><td class="markdownTableBodyRight">19  </td><td class="markdownTableBodyNone">200RPM  </td></tr>
+</table>
+</div></div><!-- contents -->
+</div><!-- PageDoc -->
 </div><!-- doc-content -->
 </div><!-- container -->
 <!-- start footer part -->
 <div id="nav-path" class="navpath"><!-- id is needed for treeview function! -->
   <ul>
-    <li class="navelem"><b>include</b></li><li class="navelem"><b>recorder.hpp</b></li>
     <li class="footer">Generated by <a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.18.0 </li>
   </ul>
 </div>

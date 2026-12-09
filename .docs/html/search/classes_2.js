@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['hardware_0',['Hardware',['../struct_hardware.html',1,'']]]
+  ['mgwrap_0',['MGWrap',['../struct_m_g_wrap.html',1,'']]],
+  ['mwrap_1',['MWrap',['../struct_m_wrap.html',1,'']]]
 ];

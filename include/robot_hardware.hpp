@@ -2,97 +2,69 @@
 #define ROBOT_HARDWARE_HPP
 
 #include "api.h"
-#include "macro.hpp"
-#include "odom.hpp"
 
-#include <atomic>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <vector>
 
-using pros_adi_port = uint8_t;
-using pros_standard_port = int8_t;
+using pros_adi_port = std::uint8_t;
+using pros_standard_port = std::int8_t;
 
-class FlipToggleHeight;
-
-// negative port is reversed
 enum StandardPorts : pros_standard_port
 {
-        LEFT_FRONT = -14,
-        LEFT_REAR = -15,
-        RIGHT_FRONT = 11,
-        RIGHT_REAR = 12,
+        // Drivetrain
+        LEFT_FRONT_PORT = 1,    // 11W
+        LEFT_MIDDLE_PORT = 2,   // 5.5W
+        LEFT_REAR_PORT = 3,     // 11W
+        RIGHT_FRONT_PORT = 4,   // 11W
+        RIGHT_MIDDLE_PORT = 5,  // 5.5W
+        RIGHT_REAR_PORT = 6,    // 11W
 
-        IMU_PORT = 5,
-        AI_VISION_PORT = 9,
-        INTAKE_PORT = -16,
-        CASCADE_RIGHT_PORT = -19,
-        CASCADE_LEFT_PORT = 20,
-        SCORE_OPEN_PORT = -1, // Ratchet Wrist
-        SCORE_ROLL_PORT = -2, // Ratchet Open/Close
+        // Sensors
+        IMU_PORT = 7,
+        LEFT_ODOM_PORT = 8,     // 2in
+        RIGHT_ODOM_PORT = 9,    // 2in
+        BACK_ODOM_PORT = 10,    // 2in
+        LIFT_ROTATION_PORT = 11,
+        LEFT_DISTANCE_PORT = 12,
+        RIGHT_DISTANCE_PORT = 13,
+        COLOUR_SENSOR_PORT = 14,
+        AI_VISION_PORT = 15,
 
-        VERTICAL_ODOM_PORT = 3,
-        HORIZONTAL_ODOM_PORT = 4,
-        CASCADE_ENCODER_PORT = 6,
-        OPTICAL_PORT = 8
+        // Other Motors
+        LIFT_LEFT_PORT = 16,    // 11W
+        LIFT_RIGHT_PORT = 17,   // 11W
+        TOGGLE_LEFT_PORT = 18,  // 5.5W
+        TOGGLE_RIGHT_PORT = 19  // 5.5W
 };
-constexpr pros_standard_port motor_left_front = LEFT_FRONT;
-constexpr pros_standard_port motor_left_rear = LEFT_REAR;
-constexpr pros_standard_port motor_right_front = RIGHT_FRONT;
-constexpr pros_standard_port motor_right_rear = RIGHT_REAR;
-constexpr pros_standard_port imu = IMU_PORT;
-constexpr pros_standard_port aivision = AI_VISION_PORT;
-constexpr pros_standard_port motor_intake_11W = INTAKE_PORT;
-constexpr pros_standard_port motor_cascade_11WR = CASCADE_RIGHT_PORT;
-constexpr pros_standard_port motor_cascade_11WL = CASCADE_LEFT_PORT;
-constexpr pros_standard_port motor_score_open = SCORE_OPEN_PORT;
-constexpr pros_standard_port motor_score_roll = SCORE_ROLL_PORT;
-constexpr pros_standard_port odom_vertical = VERTICAL_ODOM_PORT;
-constexpr pros_standard_port odom_horizontal = HORIZONTAL_ODOM_PORT;
-constexpr pros_standard_port cascade_encoder = CASCADE_ENCODER_PORT;
-constexpr pros_standard_port optical = OPTICAL_PORT;
 
-enum ThreeWire
+enum ThreeWire : pros_adi_port
 {
+        LEFT_LIMIT_PORT = 'A',
+        RIGHT_LIMIT_PORT = 'B',
+        BRAKE_PORT = 'C',
+        CLAW_PORT = 'D'
 };
 
 struct MWrap
 {
-        enum class CommandMode : int
-        {
-                Brake = 0,
-                Power = 1,
-                AbsolutePosition = 2
-        };
-
         std::unique_ptr<pros::Motor> motor;
         pros_standard_port port;
-        pros::motor_gearset_e_t gearset;
-        std::atomic<std::uint32_t> commandVersion;
-        std::atomic<int> commandModeValue;
-        std::atomic<int> commandValue;
-        std::atomic<int> commandVelocity;
+        std::optional<pros::motor_gearset_e_t> gearset;
 
         MWrap()
                 : motor(nullptr),
                   port(0),
-                  gearset(pros::E_MOTOR_GEAR_BLUE),
-                  commandVersion(0),
-                  commandModeValue(static_cast<int>(CommandMode::Brake)),
-                  commandValue(0),
-                  commandVelocity(0)
+                  gearset(std::nullopt)
         {
         }
 
         explicit MWrap(pros_standard_port motorPort,
-                       pros::motor_gearset_e_t motorGear = pros::E_MOTOR_GEAR_BLUE)
+                       std::optional<pros::motor_gearset_e_t> motorGear = std::nullopt)
                 : motor(nullptr),
                   port(motorPort),
-                  gearset(motorGear),
-                  commandVersion(0),
-                  commandModeValue(static_cast<int>(CommandMode::Brake)),
-                  commandValue(0),
-                  commandVelocity(0)
+                  gearset(motorGear)
         {
         }
 
@@ -106,7 +78,9 @@ struct MWrap
 
                 motor = std::make_unique<pros::Motor>(port);
                 motor->set_brake_mode(pros::MotorBrake::brake);
-                motor->set_gearing(gearset);
+                if (gearset) {
+                        motor->set_gearing(*gearset);
+                }
         }
 
         double get_temperature() const
@@ -121,8 +95,6 @@ struct MWrap
                 return temp;
         }
 
-
-
         void operator=(pros::Motor motorValue)
         {
                 motor = std::make_unique<pros::Motor>(motorValue);
@@ -131,8 +103,6 @@ struct MWrap
         void set(int speed);
         void brake();
         void move_relative(double position, int velocity);
-        void recordCommand(CommandMode mode, double value, int velocity);
-        void readCommand(CommandMode &mode, double &value, int &velocity) const;
 };
 
 struct MGWrap
@@ -163,46 +133,44 @@ struct Hardware
 {
         struct
         {
-                MWrap MOTOR_L1;
-                MWrap MOTOR_L2;
-                MWrap MOTOR_R1;
-                MWrap MOTOR_R2;
-                MWrap MOTOR_INTAKE_11W;
-                MWrap MOTOR_CASCADE_11WR;
-                MWrap MOTOR_CASCADE_11WL;
-                MWrap MOTOR_SCORE_OPEN;
-                MWrap MOTOR_SCORE_ROLL;
+                MWrap LEFT_FRONT;
+                MWrap LEFT_MIDDLE;
+                MWrap LEFT_REAR;
+                MWrap RIGHT_FRONT;
+                MWrap RIGHT_MIDDLE;
+                MWrap RIGHT_REAR;
+                MWrap LIFT_LEFT;
+                MWrap LIFT_RIGHT;
+                MWrap TOGGLE_LEFT;
+                MWrap TOGGLE_RIGHT;
         } Motors;
 
         struct
         {
                 MGWrap DT_L;
                 MGWrap DT_R;
-                MGWrap MOTORGROUP_INTAKE;
         } MGroups;
 
         struct
         {
-                std::unique_ptr<pros::adi::Pneumatics> PNEUMATIC;
+                std::unique_ptr<pros::adi::Pneumatics> BRAKE;
+                std::unique_ptr<pros::adi::Pneumatics> CLAW;
         } Pneumatics;
 
         struct
         {
-                std::unique_ptr<pros::Rotation> VerticalWheel;
-                std::unique_ptr<pros::Rotation> HorizontalWheel;
-        } Odom;
-
-        struct
-        {
                 std::unique_ptr<pros::Imu> IMU;
-                std::unique_ptr<pros::Rotation> CascadeEncoder;
-                std::unique_ptr<pros::Optical> ToggleOptical;
+                std::unique_ptr<pros::Rotation> LEFT_ODOM;
+                std::unique_ptr<pros::Rotation> RIGHT_ODOM;
+                std::unique_ptr<pros::Rotation> BACK_ODOM;
+                std::unique_ptr<pros::Rotation> LIFT_ROTATION;
+                std::unique_ptr<pros::Distance> LEFT_DISTANCE;
+                std::unique_ptr<pros::Distance> RIGHT_DISTANCE;
+                std::unique_ptr<pros::Optical> COLOUR_SENSOR;
+                std::unique_ptr<pros::AIVision> AI_VISION;
+                std::unique_ptr<pros::adi::DigitalIn> LEFT_LIMIT;
+                std::unique_ptr<pros::adi::DigitalIn> RIGHT_LIMIT;
         } Sensors;
-
-        struct
-        {
-                std::unique_ptr<FlipToggleHeight> flipToggleHeight;
-        } Macros;
 
         std::unique_ptr<pros::Controller> PRIMARY_CONTROLLER;
         std::unique_ptr<pros::Controller> SECONDARY_CONTROLLER;

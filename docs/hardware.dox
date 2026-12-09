@@ -1,0 +1,19 @@
+/**
+\page hardware_map Hardware Map
+
+The port mapping below are read from `StandardPorts` in
+`include/robot_hardware.hpp`.
+
+| Motor | Power | Smart port | Gearset |
+|---|---:|---:|---|
+| LEFT_FRONT | 11W | {{LEFT_FRONT_PORT}} | 600RPM |
+| LEFT_MIDDLE | 5.5W | {{LEFT_MIDDLE_PORT}} | 200RPM |
+| LEFT_REAR | 11W | {{LEFT_REAR_PORT}} | 600RPM |
+| RIGHT_FRONT | 11W | {{RIGHT_FRONT_PORT}} | 600RPM |
+| RIGHT_MIDDLE | 5.5W | {{RIGHT_MIDDLE_PORT}} | 200RPM |
+| RIGHT_REAR | 11W | {{RIGHT_REAR_PORT}} | 600RPM |
+| LIFT_LEFT | 11W | {{LIFT_LEFT_PORT}} | 600RPM |
+| LIFT_RIGHT | 11W | {{LIFT_RIGHT_PORT}} | 600RPM |
+| TOGGLE_LEFT | 5.5W | {{TOGGLE_LEFT_PORT}} | 200RPM |
+| TOGGLE_RIGHT | 5.5W | {{TOGGLE_RIGHT_PORT}} | 200RPM |
+*/
