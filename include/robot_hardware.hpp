@@ -109,6 +109,20 @@ struct MWrap
                 motor->set_gearing(gearset);
         }
 
+        double get_temperature() const
+        {
+                if (!motor) {
+                        return 0.0;
+                }
+                double temp = motor->get_temperature();
+                if (temp == PROS_ERR_F) {
+                        return 0.0;
+                }
+                return temp;
+        }
+
+
+
         void operator=(pros::Motor motorValue)
         {
                 motor = std::make_unique<pros::Motor>(motorValue);

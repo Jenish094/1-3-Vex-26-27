@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstdio>
 #include <string>
+#include <vector>
+#include <utility>
 
 // Cascade height automation instructions (from the goat programmer here): 
 
@@ -328,4 +330,52 @@ void updateCascadeAutomation() {
     power = power > 127 ? 127 : power < -127 ? -127 : power;
     devices.Motors.MOTOR_CASCADE_11WR.set(power);
     devices.Motors.MOTOR_CASCADE_11WL.set(power);
+}
+
+void temp_motor_task() {
+    const std::vector<std::pair<const MWrap*, std::string>> monitored_motors = {
+        // make short name for each motor for screen
+        {&devices.Motors.MOTOR_L1, "LF"},
+        {&devices.Motors.MOTOR_L2, "LB"},
+        {&devices.Motors.MOTOR_R1, "RF"},
+        {&devices.Motors.MOTOR_R2, "RB"},
+        {&devices.Motors.MOTOR_INTAKE_11W, "Intake"},
+        {&devices.Motors.MOTOR_CASCADE_11WR, "CR"},
+        {&devices.Motors.MOTOR_CASCADE_11WL, "CL"},
+        {&devices.Motors.MOTOR_SCORE_OPEN, "Ratchet Wrist"},
+        {&devices.Motors.MOTOR_SCORE_ROLL, "Ratchet Roll"}
+    };
+
+    bool wasOverheating = false;
+
+    while (true) {
+        // wait for controller and motors to init
+        if (!devices.PRIMARY_CONTROLLER) {
+            pros::delay(200);
+            continue;
+        }
+        std::string hottest_motor = "";
+        double maxtemp = 0.0;
+
+        //Find hottest motor
+        for (const auto& entry : monitored_motors) {
+                double temp = entry.first->get_temperature();
+                if (temp >= 55.0 && temp > maxtemp) {
+                        maxtemp = temp;
+                        hottest_motor = entry.second;
+                }
+        }
+
+        if (!hottest_motor.empty()) {
+                // print to line 0 on controller and vibrate
+                devices.PRIMARY_CONTROLLER->print(0, 0, "HOT: %s %.0fC    ", hottest_motor.c_str(), maxtemp);
+                pros::delay(55); // 50ms buffer for vexnet
+                devices.PRIMARY_CONTROLLER->rumble("- -");
+                wasOverheating = true;
+        } else if (wasOverheating) {
+                // clear warning after cooling
+                devices.PRIMARY_CONTROLLER->print(0, 0, "Temps all sigma");
+                wasOverheating = false;
+        }
+    }
 }
