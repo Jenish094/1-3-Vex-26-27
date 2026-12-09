@@ -25,6 +25,6 @@ extern "C" {
 
 extern bool isAuton;
 
-void initializeRecorderTask(void);
+void initRecorderTask(void);
 
 #endif  // _PROS_MAIN_H_

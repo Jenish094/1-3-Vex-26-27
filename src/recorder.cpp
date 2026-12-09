@@ -465,6 +465,6 @@ void create_button(lv_obj_t *parent) {
 
 } // namespace recorder
 
-void initializeRecorderTask() {
+void initRecorderTask() {
     if (!recordingTask) recordingTask = new pros::Task(recordLoop, "Recorder");
 }

@@ -14,8 +14,6 @@ rd::Image* white = nullptr;
 rd::Image* blue = nullptr;
 rd::Image* red = nullptr;
 rd::Image* chinese = nullptr;
-rd::Selector* autonSelector = nullptr;
-
 
 void initialize(void) {
         pros::delay(300);
@@ -25,7 +23,8 @@ void initialize(void) {
         red = new rd::Image(&Logo_41103C_Red, "RedLogo");
         // chinese = new rd::Image(&Logo_41103C_Chinese, "ChineseLogo");
         devices.init();
-        initializeRecorderTask();
+        initRecorderTask();
+        initControllerStatusTask();
         odomReset();  // Reset tracking wheels to 0,0
         controlsInit();
 
@@ -48,6 +47,7 @@ void initialize(void) {
         {"No Drive", auton::nodrive},
     });
         autonSelector->focus();
+        initControllerStatusTask();
 }
 
 void disabled(void) {
@@ -71,10 +71,10 @@ void autonomous(void) {
 void opcontrol(void) {
         isAuton = false;
         controlsInit();
-        functionsInit();
+        // functionsInit();
         while (true) {
                 runDriverControls();
-                updateCascadeAutomation();
+                // updateCascadeAutomation();
                 pros::delay(20);
         }
 }
