@@ -29,22 +29,24 @@ enum StandardPorts : pros_standard_port
         LIFT_ROTATION_PORT = 11,
         LEFT_DISTANCE_PORT = 12,
         RIGHT_DISTANCE_PORT = 13,
-        COLOUR_SENSOR_PORT = 14,
-        AI_VISION_PORT = 15,
+        OPTICAL_LEFT_PORT = 14,
+        OPTICAL_RIGHT_PORT = 15,
+        AI_VISION_PORT = 16,
 
         // Other Motors
-        LIFT_LEFT_PORT = 16,    // 11W
-        LIFT_RIGHT_PORT = 17,   // 11W
-        TOGGLE_LEFT_PORT = 18,  // 5.5W
-        TOGGLE_RIGHT_PORT = 19  // 5.5W
+        LIFT_LEFT_PORT = 17,    // 11W
+        LIFT_RIGHT_PORT = 18,   // 11W
+        TOGGLE_LEFT_PORT = 19,  // 5.5W
+        TOGGLE_RIGHT_PORT = 20  // 5.5W
 };
 
 enum ThreeWire : pros_adi_port
 {
-        LEFT_LIMIT_PORT = 'A',
-        RIGHT_LIMIT_PORT = 'B',
-        BRAKE_PORT = 'C',
-        CLAW_PORT = 'D'
+
+        BRAKE_PORT = 'A',
+        CLAW_PORT = 'B',
+        LEFT_LIMIT_PORT = 'C',
+        RIGHT_LIMIT_PORT = 'D'
 };
 
 struct MWrap
@@ -166,7 +168,8 @@ struct Hardware
                 std::unique_ptr<pros::Rotation> LIFT_ROTATION;
                 std::unique_ptr<pros::Distance> LEFT_DISTANCE;
                 std::unique_ptr<pros::Distance> RIGHT_DISTANCE;
-                std::unique_ptr<pros::Optical> COLOUR_SENSOR;
+                std::unique_ptr<pros::Optical> OPTICAL_LEFT;
+                std::unique_ptr<pros::Optical> OPTICAL_RIGHT;
                 std::unique_ptr<pros::AIVision> AI_VISION;
                 std::unique_ptr<pros::adi::DigitalIn> LEFT_LIMIT;
                 std::unique_ptr<pros::adi::DigitalIn> RIGHT_LIMIT;

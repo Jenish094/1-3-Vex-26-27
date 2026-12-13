@@ -62,7 +62,8 @@ void Hardware::LoadPeripherals(void)
         Sensors.LIFT_ROTATION = std::make_unique<pros::Rotation>(LIFT_ROTATION_PORT);
         Sensors.LEFT_DISTANCE = std::make_unique<pros::Distance>(LEFT_DISTANCE_PORT);
         Sensors.RIGHT_DISTANCE = std::make_unique<pros::Distance>(RIGHT_DISTANCE_PORT);
-        Sensors.COLOUR_SENSOR = std::make_unique<pros::Optical>(COLOUR_SENSOR_PORT);
+        Sensors.OPTICAL_LEFT = std::make_unique<pros::Optical>(OPTICAL_LEFT_PORT);
+        Sensors.OPTICAL_RIGHT = std::make_unique<pros::Optical>(OPTICAL_RIGHT_PORT);
         Sensors.AI_VISION = std::make_unique<pros::AIVision>(AI_VISION_PORT);
         Sensors.LEFT_LIMIT = std::make_unique<pros::adi::DigitalIn>(LEFT_LIMIT_PORT);
         Sensors.RIGHT_LIMIT = std::make_unique<pros::adi::DigitalIn>(RIGHT_LIMIT_PORT);
@@ -100,7 +101,8 @@ void Hardware::init(void)
         Sensors.RIGHT_ODOM->reset_position();
         Sensors.BACK_ODOM->reset_position();
         Sensors.LIFT_ROTATION->reset_position();
-        Sensors.COLOUR_SENSOR->set_led_pwm(100);
+        Sensors.OPTICAL_LEFT->set_led_pwm(100);
+        Sensors.OPTICAL_RIGHT->set_led_pwm(100);
         Sensors.IMU->reset(true);
 }
 

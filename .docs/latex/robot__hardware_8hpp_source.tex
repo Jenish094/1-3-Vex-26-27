@@ -5,7 +5,7 @@
 \DoxyCodeLine{00001\ \textcolor{preprocessor}{\#ifndef\ ROBOT\_HARDWARE\_HPP}}
 \DoxyCodeLine{00002\ \textcolor{preprocessor}{\#define\ ROBOT\_HARDWARE\_HPP}}
 \DoxyCodeLine{00003\ }
-\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}\doxymbox{\hyperlink{api_8h}{api.h}}"{}}}
+\DoxyCodeLine{00004\ \textcolor{preprocessor}{\#include\ "{}api.h"{}}}
 \DoxyCodeLine{00005\ }
 \DoxyCodeLine{00006\ \textcolor{preprocessor}{\#include\ <cstdint>}}
 \DoxyCodeLine{00007\ \textcolor{preprocessor}{\#include\ <memory>}}
@@ -33,164 +33,167 @@
 \DoxyCodeLine{00029\ \ \ \ \ \ \ \ \ LIFT\_ROTATION\_PORT\ =\ 11,}
 \DoxyCodeLine{00030\ \ \ \ \ \ \ \ \ LEFT\_DISTANCE\_PORT\ =\ 12,}
 \DoxyCodeLine{00031\ \ \ \ \ \ \ \ \ RIGHT\_DISTANCE\_PORT\ =\ 13,}
-\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ COLOUR\_SENSOR\_PORT\ =\ 14,}
-\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ AI\_VISION\_PORT\ =\ 15,}
-\DoxyCodeLine{00034\ }
-\DoxyCodeLine{00035\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Other\ Motors}}
-\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ LIFT\_LEFT\_PORT\ =\ 16,\ \ \ \ \textcolor{comment}{//\ 11W}}
-\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ LIFT\_RIGHT\_PORT\ =\ 17,\ \ \ \textcolor{comment}{//\ 11W}}
-\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ TOGGLE\_LEFT\_PORT\ =\ 18,\ \ \textcolor{comment}{//\ 5.5W}}
-\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ TOGGLE\_RIGHT\_PORT\ =\ 19\ \ \textcolor{comment}{//\ 5.5W}}
-\DoxyCodeLine{00040\ \};}
-\DoxyCodeLine{00041\ }
-\DoxyCodeLine{00042\ \textcolor{keyword}{enum}\ ThreeWire\ :\ pros\_adi\_port}
-\DoxyCodeLine{00043\ \{}
-\DoxyCodeLine{00044\ \ \ \ \ \ \ \ \ LEFT\_LIMIT\_PORT\ =\ \textcolor{charliteral}{'A'},}
-\DoxyCodeLine{00045\ \ \ \ \ \ \ \ \ RIGHT\_LIMIT\_PORT\ =\ \textcolor{charliteral}{'B'},}
-\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ BRAKE\_PORT\ =\ \textcolor{charliteral}{'C'},}
-\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ CLAW\_PORT\ =\ \textcolor{charliteral}{'D'}}
-\DoxyCodeLine{00048\ \};}
-\DoxyCodeLine{00049\ }
-\DoxyCodeLine{00050\ \textcolor{keyword}{struct\ }MWrap}
-\DoxyCodeLine{00051\ \{}
-\DoxyCodeLine{00052\ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Motor>\ motor;}
-\DoxyCodeLine{00053\ \ \ \ \ \ \ \ \ pros\_standard\_port\ port;}
-\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ std::optional<pros::motor\_gearset\_e\_t>\ gearset;}
-\DoxyCodeLine{00055\ }
-\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ MWrap()}
-\DoxyCodeLine{00057\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ motor(\textcolor{keyword}{nullptr}),}
-\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port(0),}
-\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gearset(std::nullopt)}
-\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00062\ }
-\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \textcolor{keyword}{explicit}\ MWrap(pros\_standard\_port\ motorPort,}
-\DoxyCodeLine{00064\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::optional<pros::motor\_gearset\_e\_t>\ motorGear\ =\ std::nullopt)}
-\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ motor(\textcolor{keyword}{nullptr}),}
-\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port(motorPort),}
-\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gearset(motorGear)}
-\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00070\ }
-\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \string~MWrap(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00032\ \ \ \ \ \ \ \ \ OPTICAL\_LEFT\_PORT\ =\ 14,}
+\DoxyCodeLine{00033\ \ \ \ \ \ \ \ \ OPTICAL\_RIGHT\_PORT\ =\ 15,}
+\DoxyCodeLine{00034\ \ \ \ \ \ \ \ \ AI\_VISION\_PORT\ =\ 16,}
+\DoxyCodeLine{00035\ }
+\DoxyCodeLine{00036\ \ \ \ \ \ \ \ \ \textcolor{comment}{//\ Other\ Motors}}
+\DoxyCodeLine{00037\ \ \ \ \ \ \ \ \ LIFT\_LEFT\_PORT\ =\ 17,\ \ \ \ \textcolor{comment}{//\ 11W}}
+\DoxyCodeLine{00038\ \ \ \ \ \ \ \ \ LIFT\_RIGHT\_PORT\ =\ 18,\ \ \ \textcolor{comment}{//\ 11W}}
+\DoxyCodeLine{00039\ \ \ \ \ \ \ \ \ TOGGLE\_LEFT\_PORT\ =\ 19,\ \ \textcolor{comment}{//\ 5.5W}}
+\DoxyCodeLine{00040\ \ \ \ \ \ \ \ \ TOGGLE\_RIGHT\_PORT\ =\ 20\ \ \textcolor{comment}{//\ 5.5W}}
+\DoxyCodeLine{00041\ \};}
+\DoxyCodeLine{00042\ }
+\DoxyCodeLine{00043\ \textcolor{keyword}{enum}\ ThreeWire\ :\ pros\_adi\_port}
+\DoxyCodeLine{00044\ \{}
+\DoxyCodeLine{00045\ }
+\DoxyCodeLine{00046\ \ \ \ \ \ \ \ \ BRAKE\_PORT\ =\ \textcolor{charliteral}{'A'},}
+\DoxyCodeLine{00047\ \ \ \ \ \ \ \ \ CLAW\_PORT\ =\ \textcolor{charliteral}{'B'},}
+\DoxyCodeLine{00048\ \ \ \ \ \ \ \ \ LEFT\_LIMIT\_PORT\ =\ \textcolor{charliteral}{'C'},}
+\DoxyCodeLine{00049\ \ \ \ \ \ \ \ \ RIGHT\_LIMIT\_PORT\ =\ \textcolor{charliteral}{'D'}}
+\DoxyCodeLine{00050\ \};}
+\DoxyCodeLine{00051\ }
+\DoxyCodeLine{00052\ \textcolor{keyword}{struct\ }MWrap}
+\DoxyCodeLine{00053\ \{}
+\DoxyCodeLine{00054\ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Motor>\ motor;}
+\DoxyCodeLine{00055\ \ \ \ \ \ \ \ \ pros\_standard\_port\ port;}
+\DoxyCodeLine{00056\ \ \ \ \ \ \ \ \ std::optional<pros::motor\_gearset\_e\_t>\ gearset;}
+\DoxyCodeLine{00057\ }
+\DoxyCodeLine{00058\ \ \ \ \ \ \ \ \ MWrap()}
+\DoxyCodeLine{00059\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ motor(nullptr),}
+\DoxyCodeLine{00060\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port(0),}
+\DoxyCodeLine{00061\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gearset(std::nullopt)}
+\DoxyCodeLine{00062\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00063\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00064\ }
+\DoxyCodeLine{00065\ \ \ \ \ \ \ \ \ \textcolor{keyword}{explicit}\ MWrap(pros\_standard\_port\ motorPort,}
+\DoxyCodeLine{00066\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::optional<pros::motor\_gearset\_e\_t>\ motorGear\ =\ std::nullopt)}
+\DoxyCodeLine{00067\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ motor(nullptr),}
+\DoxyCodeLine{00068\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ port(motorPort),}
+\DoxyCodeLine{00069\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ gearset(motorGear)}
+\DoxyCodeLine{00070\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00071\ \ \ \ \ \ \ \ \ \}}
 \DoxyCodeLine{00072\ }
-\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ MWrap\_Init()}
-\DoxyCodeLine{00074\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (motor)\ \{}
-\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
-\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00078\ }
-\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor\ =\ std::make\_unique<pros::Motor>(port);}
-\DoxyCodeLine{00080\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor-\/>set\_brake\_mode(pros::MotorBrake::brake);}
-\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (gearset)\ \{}
-\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor-\/>set\_gearing(*gearset);}
-\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00085\ }
-\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ get\_temperature()\textcolor{keyword}{\ const}}
-\DoxyCodeLine{00087\ \textcolor{keyword}{\ \ \ \ \ \ \ \ }\{}
-\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!motor)\ \{}
-\DoxyCodeLine{00089\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
-\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ temp\ =\ motor-\/>get\_temperature();}
-\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (temp\ ==\ PROS\_ERR\_F)\ \{}
-\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
-\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ temp;}
-\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00097\ }
-\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ operator=(pros::Motor\ motorValue)}
-\DoxyCodeLine{00099\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor\ =\ std::make\_unique<pros::Motor>(motorValue);}
-\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00102\ }
-\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ set(\textcolor{keywordtype}{int}\ speed);}
-\DoxyCodeLine{00104\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ brake();}
-\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ move\_relative(\textcolor{keywordtype}{double}\ position,\ \textcolor{keywordtype}{int}\ velocity);}
-\DoxyCodeLine{00106\ \};}
-\DoxyCodeLine{00107\ }
-\DoxyCodeLine{00108\ \textcolor{keyword}{struct\ }MGWrap}
-\DoxyCodeLine{00109\ \{}
-\DoxyCodeLine{00110\ \ \ \ \ \ \ \ \ std::vector<MWrap*>\ motors;}
-\DoxyCodeLine{00111\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ powerScale;}
-\DoxyCodeLine{00112\ }
-\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ MGWrap()}
-\DoxyCodeLine{00114\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ powerScale(1.0f)}
-\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00117\ }
-\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ MGWrap(\doxymbox{\hyperlink{struct_m_wrap}{MWrap}}*\ first,\ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}*\ second,\ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}*\ third,}
-\DoxyCodeLine{00119\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ scale\ =\ 1.0f);}
-\DoxyCodeLine{00120\ }
-\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ set(\textcolor{keywordtype}{int}\ speed)}
-\DoxyCodeLine{00122\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ output\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(speed\ *\ powerScale);}
-\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (\doxymbox{\hyperlink{struct_m_wrap}{MWrap}}*\ motor\ :\ motors)\ \{}
-\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (motor\ !=\ \textcolor{keyword}{nullptr})\ \{}
-\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor-\/>set(output);}
-\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \}}
-\DoxyCodeLine{00130\ \};}
-\DoxyCodeLine{00131\ }
-\DoxyCodeLine{00132\ \textcolor{keyword}{struct\ }Hardware}
-\DoxyCodeLine{00133\ \{}
-\DoxyCodeLine{00134\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
-\DoxyCodeLine{00135\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ LEFT\_FRONT;}
-\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ LEFT\_MIDDLE;}
-\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ LEFT\_REAR;}
-\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ RIGHT\_FRONT;}
-\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ RIGHT\_MIDDLE;}
-\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ RIGHT\_REAR;}
-\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ LIFT\_LEFT;}
-\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ LIFT\_RIGHT;}
-\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ TOGGLE\_LEFT;}
-\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_wrap}{MWrap}}\ TOGGLE\_RIGHT;}
-\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \}\ Motors;}
-\DoxyCodeLine{00147\ }
-\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
-\DoxyCodeLine{00149\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_g_wrap}{MGWrap}}\ DT\_L;}
-\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \doxymbox{\hyperlink{struct_m_g_wrap}{MGWrap}}\ DT\_R;}
-\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \}\ MGroups;}
-\DoxyCodeLine{00153\ }
-\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
-\DoxyCodeLine{00155\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::Pneumatics>\ BRAKE;}
-\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::Pneumatics>\ CLAW;}
-\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \}\ Pneumatics;}
-\DoxyCodeLine{00159\ }
-\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
-\DoxyCodeLine{00161\ \ \ \ \ \ \ \ \ \{}
-\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Imu>\ IMU;}
-\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ LEFT\_ODOM;}
-\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ RIGHT\_ODOM;}
-\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ BACK\_ODOM;}
-\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ LIFT\_ROTATION;}
-\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Distance>\ LEFT\_DISTANCE;}
-\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Distance>\ RIGHT\_DISTANCE;}
-\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Optical>\ COLOUR\_SENSOR;}
-\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::AIVision>\ AI\_VISION;}
-\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::DigitalIn>\ LEFT\_LIMIT;}
-\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::DigitalIn>\ RIGHT\_LIMIT;}
-\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \}\ Sensors;}
-\DoxyCodeLine{00174\ }
-\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Controller>\ PRIMARY\_CONTROLLER;}
-\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Controller>\ SECONDARY\_CONTROLLER;}
+\DoxyCodeLine{00073\ \ \ \ \ \ \ \ \ \string~MWrap(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00074\ }
+\DoxyCodeLine{00075\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ MWrap\_Init()}
+\DoxyCodeLine{00076\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00077\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (motor)\ \{}
+\DoxyCodeLine{00078\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return};}
+\DoxyCodeLine{00079\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00080\ }
+\DoxyCodeLine{00081\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor\ =\ std::make\_unique<pros::Motor>(port);}
+\DoxyCodeLine{00082\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor-\/>set\_brake\_mode(pros::MotorBrake::brake);}
+\DoxyCodeLine{00083\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (gearset)\ \{}
+\DoxyCodeLine{00084\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor-\/>set\_gearing(*gearset);}
+\DoxyCodeLine{00085\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00086\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00087\ }
+\DoxyCodeLine{00088\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ get\_temperature()\textcolor{keyword}{\ const}}
+\DoxyCodeLine{00089\ \textcolor{keyword}{\ \ \ \ \ \ \ \ }\{}
+\DoxyCodeLine{00090\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (!motor)\ \{}
+\DoxyCodeLine{00091\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00092\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00093\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{double}\ temp\ =\ motor-\/>get\_temperature();}
+\DoxyCodeLine{00094\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (temp\ ==\ PROS\_ERR\_F)\ \{}
+\DoxyCodeLine{00095\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ 0.0;}
+\DoxyCodeLine{00096\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00097\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{return}\ temp;}
+\DoxyCodeLine{00098\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00099\ }
+\DoxyCodeLine{00100\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ operator=(pros::Motor\ motorValue)}
+\DoxyCodeLine{00101\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00102\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor\ =\ std::make\_unique<pros::Motor>(motorValue);}
+\DoxyCodeLine{00103\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00104\ }
+\DoxyCodeLine{00105\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ set(\textcolor{keywordtype}{int}\ speed);}
+\DoxyCodeLine{00106\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ brake();}
+\DoxyCodeLine{00107\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ move\_relative(\textcolor{keywordtype}{double}\ position,\ \textcolor{keywordtype}{int}\ velocity);}
+\DoxyCodeLine{00108\ \};}
+\DoxyCodeLine{00109\ }
+\DoxyCodeLine{00110\ \textcolor{keyword}{struct\ }MGWrap}
+\DoxyCodeLine{00111\ \{}
+\DoxyCodeLine{00112\ \ \ \ \ \ \ \ \ std::vector<MWrap*>\ motors;}
+\DoxyCodeLine{00113\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ powerScale;}
+\DoxyCodeLine{00114\ }
+\DoxyCodeLine{00115\ \ \ \ \ \ \ \ \ MGWrap()}
+\DoxyCodeLine{00116\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ :\ powerScale(1.0f)}
+\DoxyCodeLine{00117\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00118\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00119\ }
+\DoxyCodeLine{00120\ \ \ \ \ \ \ \ \ MGWrap(MWrap*\ first,\ MWrap*\ second,\ MWrap*\ third,}
+\DoxyCodeLine{00121\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{float}\ scale\ =\ 1.0f);}
+\DoxyCodeLine{00122\ }
+\DoxyCodeLine{00123\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ set(\textcolor{keywordtype}{int}\ speed)}
+\DoxyCodeLine{00124\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00125\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keyword}{const}\ \textcolor{keywordtype}{int}\ output\ =\ \textcolor{keyword}{static\_cast<}\textcolor{keywordtype}{int}\textcolor{keyword}{>}(speed\ *\ powerScale);}
+\DoxyCodeLine{00126\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{for}\ (MWrap*\ motor\ :\ motors)\ \{}
+\DoxyCodeLine{00127\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \textcolor{keywordflow}{if}\ (motor\ !=\ \textcolor{keyword}{nullptr})\ \{}
+\DoxyCodeLine{00128\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ motor-\/>set(output);}
+\DoxyCodeLine{00129\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00130\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00131\ \ \ \ \ \ \ \ \ \}}
+\DoxyCodeLine{00132\ \};}
+\DoxyCodeLine{00133\ }
+\DoxyCodeLine{00134\ \textcolor{keyword}{struct\ }Hardware}
+\DoxyCodeLine{00135\ \{}
+\DoxyCodeLine{00136\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
+\DoxyCodeLine{00137\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00138\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ LEFT\_FRONT;}
+\DoxyCodeLine{00139\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ LEFT\_MIDDLE;}
+\DoxyCodeLine{00140\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ LEFT\_REAR;}
+\DoxyCodeLine{00141\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ RIGHT\_FRONT;}
+\DoxyCodeLine{00142\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ RIGHT\_MIDDLE;}
+\DoxyCodeLine{00143\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ RIGHT\_REAR;}
+\DoxyCodeLine{00144\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ LIFT\_LEFT;}
+\DoxyCodeLine{00145\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ LIFT\_RIGHT;}
+\DoxyCodeLine{00146\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ TOGGLE\_LEFT;}
+\DoxyCodeLine{00147\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MWrap\ TOGGLE\_RIGHT;}
+\DoxyCodeLine{00148\ \ \ \ \ \ \ \ \ \}\ Motors;}
+\DoxyCodeLine{00149\ }
+\DoxyCodeLine{00150\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
+\DoxyCodeLine{00151\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00152\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MGWrap\ DT\_L;}
+\DoxyCodeLine{00153\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ MGWrap\ DT\_R;}
+\DoxyCodeLine{00154\ \ \ \ \ \ \ \ \ \}\ MGroups;}
+\DoxyCodeLine{00155\ }
+\DoxyCodeLine{00156\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
+\DoxyCodeLine{00157\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00158\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::Pneumatics>\ BRAKE;}
+\DoxyCodeLine{00159\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::Pneumatics>\ CLAW;}
+\DoxyCodeLine{00160\ \ \ \ \ \ \ \ \ \}\ Pneumatics;}
+\DoxyCodeLine{00161\ }
+\DoxyCodeLine{00162\ \ \ \ \ \ \ \ \ \textcolor{keyword}{struct}}
+\DoxyCodeLine{00163\ \ \ \ \ \ \ \ \ \{}
+\DoxyCodeLine{00164\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Imu>\ IMU;}
+\DoxyCodeLine{00165\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ LEFT\_ODOM;}
+\DoxyCodeLine{00166\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ RIGHT\_ODOM;}
+\DoxyCodeLine{00167\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ BACK\_ODOM;}
+\DoxyCodeLine{00168\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Rotation>\ LIFT\_ROTATION;}
+\DoxyCodeLine{00169\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Distance>\ LEFT\_DISTANCE;}
+\DoxyCodeLine{00170\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Distance>\ RIGHT\_DISTANCE;}
+\DoxyCodeLine{00171\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Optical>\ OPTICAL\_LEFT;}
+\DoxyCodeLine{00172\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Optical>\ OPTICAL\_RIGHT;}
+\DoxyCodeLine{00173\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::AIVision>\ AI\_VISION;}
+\DoxyCodeLine{00174\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::DigitalIn>\ LEFT\_LIMIT;}
+\DoxyCodeLine{00175\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::adi::DigitalIn>\ RIGHT\_LIMIT;}
+\DoxyCodeLine{00176\ \ \ \ \ \ \ \ \ \}\ Sensors;}
 \DoxyCodeLine{00177\ }
-\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ Hardware(\textcolor{keywordtype}{void});}
-\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ \string~Hardware(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00178\ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Controller>\ PRIMARY\_CONTROLLER;}
+\DoxyCodeLine{00179\ \ \ \ \ \ \ \ \ std::unique\_ptr<pros::Controller>\ SECONDARY\_CONTROLLER;}
 \DoxyCodeLine{00180\ }
-\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ LoadPeripherals(\textcolor{keywordtype}{void});}
-\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00181\ \ \ \ \ \ \ \ \ Hardware(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00182\ \ \ \ \ \ \ \ \ \string~Hardware(\textcolor{keywordtype}{void});}
 \DoxyCodeLine{00183\ }
-\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ Hardware(\textcolor{keyword}{const}\ Hardware\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ Hardware\&\ operator=(\textcolor{keyword}{const}\ Hardware\&)\ =\ \textcolor{keyword}{delete};}
-\DoxyCodeLine{00186\ \};}
-\DoxyCodeLine{00187\ }
-\DoxyCodeLine{00188\ \textcolor{keyword}{extern}\ \doxymbox{\hyperlink{struct_hardware}{Hardware}}\ devices;}
-\DoxyCodeLine{00189\ }
-\DoxyCodeLine{00190\ \textcolor{preprocessor}{\#endif}}
+\DoxyCodeLine{00184\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ LoadPeripherals(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00185\ \ \ \ \ \ \ \ \ \textcolor{keywordtype}{void}\ init(\textcolor{keywordtype}{void});}
+\DoxyCodeLine{00186\ }
+\DoxyCodeLine{00187\ \ \ \ \ \ \ \ \ Hardware(\textcolor{keyword}{const}\ Hardware\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00188\ \ \ \ \ \ \ \ \ Hardware\&\ operator=(\textcolor{keyword}{const}\ Hardware\&)\ =\ \textcolor{keyword}{delete};}
+\DoxyCodeLine{00189\ \};}
+\DoxyCodeLine{00190\ }
+\DoxyCodeLine{00191\ \textcolor{keyword}{extern}\ Hardware\ devices;}
+\DoxyCodeLine{00192\ }
+\DoxyCodeLine{00193\ \textcolor{preprocessor}{\#endif}}
 
 \end{DoxyCode}
