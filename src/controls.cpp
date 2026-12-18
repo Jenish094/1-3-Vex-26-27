@@ -1,11 +1,22 @@
 #include "controls.h"
+#include <array>
 #include <cmath>
+#include <cstdio>
 #include <cstdint>
 
 extern bool allianceIsRed;
 
 namespace {
 constexpr std::uint32_t scorerollFinishTimeMs = 500;
+constexpr double motorTemperatureAlertCelsius = 55.0;
+constexpr double motorTemperatureResetCelsius = 53.0;
+
+struct MonitoredMotor {
+    const char* name;
+    MWrap* motor;
+    bool alertLatched;
+    double temperature;
+};
 
 enum class PinGrabState {
     Idle,
@@ -38,6 +49,106 @@ void controlsInit() {
     devices.Motors.MOTOR_SCORE_ROLL.motor->set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
     devices.MGroups.DT_L.set(0);
     devices.MGroups.DT_R.set(0);
+}
+
+void startMotorTemperatureMonitor() {
+    static pros::Task temperatureTask([] {
+        std::array<MonitoredMotor, 9> motors{{
+            {"L1", &devices.Motors.MOTOR_L1, false, 0.0},
+            {"L2", &devices.Motors.MOTOR_L2, false, 0.0},
+            {"R1", &devices.Motors.MOTOR_R1, false, 0.0},
+            {"R2", &devices.Motors.MOTOR_R2, false, 0.0},
+            {"INTAKE", &devices.Motors.MOTOR_INTAKE_11W, false, 0.0},
+            {"CAS-R", &devices.Motors.MOTOR_CASCADE_11WR, false, 0.0},
+            {"CAS-L", &devices.Motors.MOTOR_CASCADE_11WL, false, 0.0},
+            {"S-OPEN", &devices.Motors.MOTOR_SCORE_OPEN, false, 0.0},
+            {"S-ROLL", &devices.Motors.MOTOR_SCORE_ROLL, false, 0.0},
+        }};
+        std::array<std::size_t, 9> hotMotorIndices{};
+        pros::Controller& controller = *devices.PRIMARY_CONTROLLER;
+        std::size_t previousHotCount = 0;
+        std::size_t pageOffset = 0;
+        std::uint32_t lastPageUpdate = 0;
+        bool showingAlert = false;
+
+        controller.clear_line(1);
+        controller.clear_line(2);
+
+        while (true) {
+            bool newlyHot = false;
+            std::size_t hotCount = 0;
+
+            for (std::size_t i = 0; i < motors.size(); ++i) {
+                const double temperature = motors[i].motor->motor->get_temperature();
+                if (!std::isfinite(temperature) || temperature < 0.0) {
+                    continue;
+                }
+
+                motors[i].temperature = temperature;
+                if (temperature >= motorTemperatureAlertCelsius) {
+                    newlyHot = newlyHot || !motors[i].alertLatched;
+                    motors[i].alertLatched = true;
+                } else if (temperature <= motorTemperatureResetCelsius) {
+                    motors[i].alertLatched = false;
+                }
+
+                if (motors[i].alertLatched) {
+                    hotMotorIndices[hotCount++] = i;
+                }
+            }
+
+            if (newlyHot) {
+                controller.rumble(".-.");
+            }
+
+            const std::uint32_t now = pros::millis();
+            if (hotCount == 0) {
+                if (showingAlert) {
+                    controller.clear_line(1);
+                    controller.clear_line(2);
+                }
+                showingAlert = false;
+                previousHotCount = 0;
+                pageOffset = 0;
+            } else {
+                bool redraw = !showingAlert || hotCount != previousHotCount || newlyHot;
+                if (!redraw && now - lastPageUpdate >= 2000) {
+                    if (hotCount > 2) {
+                        pageOffset = (pageOffset + 2) % hotCount;
+                    }
+                    redraw = true;
+                }
+
+                if (redraw) {
+                    if (!showingAlert || hotCount != previousHotCount || newlyHot) {
+                        pageOffset = 0;
+                    }
+
+                    for (std::size_t line = 0; line < 2; ++line) {
+                        if (line < hotCount) {
+                            const std::size_t motorIndex =
+                                hotMotorIndices[(pageOffset + line) % hotCount];
+                            char text[24];
+                            std::snprintf(
+                                text, sizeof(text), "HOT %s %.0fC",
+                                motors[motorIndex].name, motors[motorIndex].temperature);
+                            controller.set_text(
+                                static_cast<std::uint8_t>(line + 1), 0, text);
+                        } else {
+                            controller.clear_line(static_cast<std::uint8_t>(line + 1));
+                        }
+                    }
+
+                    showingAlert = true;
+                    previousHotCount = hotCount;
+                    lastPageUpdate = now;
+                }
+            }
+
+            pros::delay(500);
+        }
+    }, "Motor Temperature");
+    (void)temperatureTask;
 }
 
 bool controlsUpdate() {

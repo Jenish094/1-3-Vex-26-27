@@ -25,6 +25,7 @@ void initialize(void) {
         red = new rd::Image(&Logo_41103C_Red, "RedLogo");
         // chinese = new rd::Image(&Logo_41103C_Chinese, "ChineseLogo");
         devices.init();
+        startMotorTemperatureMonitor();
         initializeRecorderTask();
         odomReset();  // Reset tracking wheels to 0,0
         controlsInit();

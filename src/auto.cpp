@@ -37,27 +37,41 @@ void toggle_auton() {
 
         devices.Motors.MOTOR_SCORE_ROLL.set(127);
 
-        // Start the cascade, then immediately begin moving. Both commands run
-        // concurrently because the motors remain powered while robot.move waits.
+        robot.move(-4, 110, 1000);
+        
         devices.Motors.MOTOR_CASCADE_11WR.set(127);
         devices.Motors.MOTOR_CASCADE_11WL.set(127);
-        const std::uint32_t cascadeStart = pros::millis();
-        robot.move(-4, 110, 1000);
-        const std::uint32_t cascadeElapsed = pros::millis() - cascadeStart;
-        if (cascadeElapsed < 1500) {
-                pros::delay(1500 - cascadeElapsed);
-        }
+        pros::delay(1500);
         devices.Motors.MOTOR_CASCADE_11WR.set(0);
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
-        devices.Motors.MOTOR_INTAKE_11W.set(127);
-        pros::delay(500);
-        devices.Motors.MOTOR_INTAKE_11W.set(0);
+
         robot.move(5, 110, 1000);
         robot.move(-4, 110, 1000);
         robot.move(5, 110, 1000);
 
-        robot.move(-5, 127, 1000);
+
+        // // Start the cascade, then immediately begin moving. Both commands run
+        // // concurrently because the motors remain powered while robot.move waits.
+        // devices.Motors.MOTOR_CASCADE_11WR.set(127);
+        // devices.Motors.MOTOR_CASCADE_11WL.set(127);
+        // const std::uint32_t cascadeStart = pros::millis();
+        // robot.move(-4, 110, 1000);
+        // const std::uint32_t cascadeElapsed = pros::millis() - cascadeStart;
+        // if (cascadeElapsed < 1500) {
+        //         pros::delay(1500 - cascadeElapsed);
+        // }
+        // devices.Motors.MOTOR_CASCADE_11WR.set(0);
+        // devices.Motors.MOTOR_CASCADE_11WL.set(0);
+
+        // devices.Motors.MOTOR_INTAKE_11W.set(127);
+        // pros::delay(500);
+        // devices.Motors.MOTOR_INTAKE_11W.set(0);
+        // robot.move(5, 110, 1000);
+        // robot.move(-4, 110, 1000);
+        // robot.move(5, 110, 1000);
+
+        // robot.move(-5, 127, 1000);
 
 
         isAuton = false;
@@ -144,7 +158,7 @@ void twenty_point_right() {
 
         toggle_auton();
 
-        robot.turn(90, 127, 1000);
+        robot.turn(93, 127, 1000);
 
         devices.Motors.MOTOR_SCORE_OPEN.set(10);
         pros::delay(500);
@@ -516,8 +530,8 @@ void loading_routine(){
 void turn_test() {
         isAuton = true;
 
-        robot.turn(90, 60, 3000);
-
+        robot.move(-10, 127, 2000);
+        
         isAuton = false;
 }
 
@@ -532,7 +546,45 @@ void skills_routine() {
 
         // loading_routine();
 
-        robot.move(-20, 127, 10000);
+        devices.Motors.MOTOR_SCORE_ROLL.set(127);
+
+        devices.Motors.MOTOR_CASCADE_11WL.set(127);
+        devices.Motors.MOTOR_CASCADE_11WR.set(127);
+        pros::delay(2000);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+                devices.Motors.MOTOR_L1.set(-50);
+        devices.Motors.MOTOR_L2.set(-50);
+        devices.Motors.MOTOR_R1.set(-65);
+        devices.Motors.MOTOR_R2.set(-65);
+        // robot.move(-22, 127, 10000);
+        pros::delay(2500);
+        // devices.Motors.MOTOR_SCORE_OPEN.set(-127);
+        // pros::delay(150);
+        // devices.Motors.MOTOR_SCORE_OPEN.set(0);
+        pros::delay(100);
+        devices.Motors.MOTOR_CASCADE_11WL.set(-127);
+        devices.Motors.MOTOR_CASCADE_11WR.set(-127);
+        pros::delay(2000);
+        devices.Motors.MOTOR_CASCADE_11WL.set(0);
+        devices.Motors.MOTOR_CASCADE_11WR.set(0);
+
+
+        devices.Motors.MOTOR_L1.set(50);
+        devices.Motors.MOTOR_L2.set(50);
+        devices.Motors.MOTOR_R1.set(65);
+        devices.Motors.MOTOR_R2.set(65);
+        pros::delay(150);
+        devices.Motors.MOTOR_L1.set(0);
+        devices.Motors.MOTOR_L2.set(0);
+        devices.Motors.MOTOR_R1.set(0);
+        devices.Motors.MOTOR_R2.set(0);
+
+
+
+        
+
+        devices.Motors.MOTOR_SCORE_ROLL.set(-127);
         
         
 

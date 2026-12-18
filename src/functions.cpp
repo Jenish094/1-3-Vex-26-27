@@ -168,7 +168,7 @@ void updatePrimaryControllerScreen() {
 
     pros::Controller& controller = *devices.PRIMARY_CONTROLLER;
     if (!primaryScreenInitialized) {
-        controller.clear();
+        controller.clear_line(0);
         primaryScreenInitialized = true;
     }
     controller.set_text(0, 0, rotationText);
