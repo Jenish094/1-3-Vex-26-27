@@ -27,7 +27,7 @@ void initialize(void) {
         devices.init();
         startMotorTemperatureMonitor();
         initializeRecorderTask();
-        odomReset();  // Reset tracking wheels to 0,0
+        odomReset();  // Reset drivetrain odometry to the origin.
         controlsInit();
 
         autonSelector = new rd::Selector("autonselect", {
@@ -53,6 +53,10 @@ void initialize(void) {
 
 void disabled(void) {
         recorder::stop();
+        if (devices.Motors.MOTOR_SCORE_ROLL.motor) {
+                devices.Motors.MOTOR_SCORE_ROLL.motor->set_brake_mode(pros::E_MOTOR_BRAKE_HOLD);
+                devices.Motors.MOTOR_SCORE_ROLL.brake();
+        }
 }
 
 void competition_initialize(void) {}

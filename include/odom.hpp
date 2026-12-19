@@ -6,12 +6,10 @@
 
 //close enough to pi
 constexpr double ODOM_PI = 3.14159265358979323846;
-constexpr double odomWheelDiameterIn = 2.0;
-constexpr double odomWheelCircumferenceIn = odomWheelDiameterIn * ODOM_PI;
-
-// Offsets are from the rotation center. Positive vertical offset means left positive horizontal offset means forward.
-constexpr double verticalOdomOffsetInches = 1.9375;
-constexpr double horizontalOdomOffsetInches = 0.0;
+constexpr double driveWheelDiameterIn = 3.25;
+constexpr double driveGearRatio = 36.0 / 48.0; // Motor teeth / wheel teeth.
+constexpr double driveWheelCircumferenceIn =
+    driveWheelDiameterIn * ODOM_PI * driveGearRatio;
 
 void startOdometryTask(void);
 void odomCalcPos(void);

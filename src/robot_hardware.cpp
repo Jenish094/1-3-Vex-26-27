@@ -131,6 +131,11 @@ void Hardware::init(void)
                 motor->MWrap_Init();
         }
 
+        for (MWrap* motor : {&Motors.MOTOR_L1, &Motors.MOTOR_L2,
+                             &Motors.MOTOR_R1, &Motors.MOTOR_R2}) {
+                motor->motor->set_encoder_units(pros::E_MOTOR_ENCODER_DEGREES);
+        }
+
         Odom.VerticalWheel->set_reversed(true);
         Odom.VerticalWheel->reset_position();
         Odom.VerticalWheel->reset();

@@ -8,10 +8,9 @@
 
 namespace {
 constexpr double degreesToRadians = ODOM_PI / 180.0;
-constexpr double centidegreesPerRevolution = 36000.0;
 constexpr double odomPositionToleranceIn = 0.25;
 constexpr std::uint32_t odomSettleTimeMs = 150;
-constexpr double driveKp = 2.0;
+constexpr double driveKp = 15.0;
 constexpr double driveKi = 0.0;
 constexpr double driveKd = 0.5;
 constexpr double headingKp = 1.0;
@@ -22,9 +21,36 @@ double clampValue(double value, double minimum, double maximum) {
         return std::max(minimum, std::min(value, maximum));
 }
 
-double wheelPositionInches(std::int32_t centidegrees) {
-        return static_cast<double>(centidegrees) * odomWheelCircumferenceIn /
-               centidegreesPerRevolution;
+double motorGroupPositionDegrees(const MGWrap& motorGroup) {
+        double totalPositionDegrees = 0.0;
+        std::size_t motorCount = 0;
+        for (const MWrap* wrappedMotor : motorGroup.motors) {
+                if (wrappedMotor != nullptr) {
+                        totalPositionDegrees += wrappedMotor->motor->get_position();
+                        ++motorCount;
+                }
+        }
+        return totalPositionDegrees / static_cast<double>(motorCount);
+}
+
+double drivePositionInches() {
+        const double leftPositionDegrees =
+            motorGroupPositionDegrees(devices.MGroups.DT_L);
+        const double rightPositionDegrees =
+            motorGroupPositionDegrees(devices.MGroups.DT_R);
+        const double averagePositionDegrees =
+            (leftPositionDegrees + rightPositionDegrees) * 0.5;
+        return averagePositionDegrees * driveWheelCircumferenceIn / 360.0;
+}
+
+void resetDriveEncoders() {
+        for (const MGWrap* motorGroup : {&devices.MGroups.DT_L, &devices.MGroups.DT_R}) {
+                for (MWrap* wrappedMotor : motorGroup->motors) {
+                        if (wrappedMotor != nullptr) {
+                                wrappedMotor->motor->tare_position();
+                        }
+                }
+        }
 }
 
 double wrappedHeadingDeltaDegrees(double current, double previous) {
@@ -64,53 +90,44 @@ std::atomic<int> dist(0);
 Robot robot;
 
 void odomCalcPos(void) {
-        double previousVerticalIn = wheelPositionInches(devices.Odom.VerticalWheel->get_position());
-        double previousHorizontalIn = wheelPositionInches(devices.Odom.HorizontalWheel->get_position());
+        double previousDriveIn = drivePositionInches();
         double previousImuHeadingDeg = devices.Sensors.IMU->get_heading();
         double previousHeading = globalHeading.load();
 
-        verticalPosIn = static_cast<float>(previousVerticalIn);
-        horizontalPosIn = static_cast<float>(previousHorizontalIn);
-        lastVertical = static_cast<float>(previousVerticalIn);
-        lastHorizontal = static_cast<float>(previousHorizontalIn);
+        verticalPosIn = static_cast<float>(previousDriveIn);
+        horizontalPosIn = 0.0f;
+        lastVertical = static_cast<float>(previousDriveIn);
+        lastHorizontal = 0.0f;
 
         while (true) {
-                const double currentVerticalIn =
-                    wheelPositionInches(devices.Odom.VerticalWheel->get_position());
-                const double currentHorizontalIn =
-                    wheelPositionInches(devices.Odom.HorizontalWheel->get_position());
+                const double currentDriveIn = drivePositionInches();
                 const double currentImuHeadingDeg = devices.Sensors.IMU->get_heading();
 
                 if (odometryResetRequested.exchange(false)) {
-                        previousVerticalIn = currentVerticalIn;
-                        previousHorizontalIn = currentHorizontalIn;
+                        previousDriveIn = currentDriveIn;
                         previousImuHeadingDeg = currentImuHeadingDeg;
                         previousHeading = globalHeadingAtLastReset.load();
-                        verticalPosIn = static_cast<float>(currentVerticalIn);
-                        horizontalPosIn = static_cast<float>(currentHorizontalIn);
-                        lastVertical = static_cast<float>(currentVerticalIn);
-                        lastHorizontal = static_cast<float>(currentHorizontalIn);
+                        verticalPosIn = static_cast<float>(currentDriveIn);
+                        horizontalPosIn = 0.0f;
+                        lastVertical = static_cast<float>(currentDriveIn);
+                        lastHorizontal = 0.0f;
                         globalHeading = static_cast<float>(previousHeading);
                         pros::delay(10);
                         continue;
                 }
 
-                verticalPosIn = static_cast<float>(currentVerticalIn);
-                horizontalPosIn = static_cast<float>(currentHorizontalIn);
+                verticalPosIn = static_cast<float>(currentDriveIn);
+                horizontalPosIn = 0.0f;
 
-                const double deltaVerticalIn = currentVerticalIn - previousVerticalIn;
-                const double deltaHorizontalIn = currentHorizontalIn - previousHorizontalIn;
+                const double deltaForwardIn = currentDriveIn - previousDriveIn;
                 const double deltaTheta =
                     -wrappedHeadingDeltaDegrees(currentImuHeadingDeg, previousImuHeadingDeg) *
                     degreesToRadians;
                 const double currentHeading = previousHeading + deltaTheta;
 
-                // Remove the distance each offset wheel sweeps while the robot turns.
                 const double arcScale = sinc(deltaTheta);
-                const double localForwardIn =
-                    arcScale * (deltaVerticalIn + verticalOdomOffsetInches * deltaTheta);
-                const double localSideIn =
-                    arcScale * (-deltaHorizontalIn + horizontalOdomOffsetInches * deltaTheta);
+                const double localForwardIn = arcScale * deltaForwardIn;
+                const double localSideIn = 0.0;
 
                 const double averageHeading = previousHeading + deltaTheta * 0.5;
                 // Heading is CCW-positive, zero faces +Y, and local side is +right:
@@ -128,12 +145,11 @@ void odomCalcPos(void) {
                 globalYIn = static_cast<float>(globalYIn.load() + globalDeltaY);
                 globalHeading = static_cast<float>(currentHeading);
 
-                previousVerticalIn = currentVerticalIn;
-                previousHorizontalIn = currentHorizontalIn;
+                previousDriveIn = currentDriveIn;
                 previousImuHeadingDeg = currentImuHeadingDeg;
                 previousHeading = currentHeading;
-                lastVertical = static_cast<float>(currentVerticalIn);
-                lastHorizontal = static_cast<float>(currentHorizontalIn);
+                lastVertical = static_cast<float>(currentDriveIn);
+                lastHorizontal = 0.0f;
 
                 pros::delay(10);
         }
@@ -145,8 +161,7 @@ void startOdometryTask(void) {
 }
 
 void odomReset(void) {
-        devices.Odom.VerticalWheel->reset_position();
-        devices.Odom.HorizontalWheel->reset_position();
+        resetDriveEncoders();
         devices.Sensors.IMU->tare_rotation();
         devices.Sensors.CascadeEncoder->reset_position();
 
@@ -167,8 +182,7 @@ void odomReset(void) {
 }
 
 void odomSetPose(double xIn, double yIn, double headingRadians) {
-        devices.Odom.VerticalWheel->reset_position();
-        devices.Odom.HorizontalWheel->reset_position();
+        resetDriveEncoders();
         devices.Sensors.IMU->tare_rotation();
 
         lastVertical = 0.0f;
@@ -185,6 +199,7 @@ void odomSetPose(double xIn, double yIn, double headingRadians) {
 }
 
 void driveInches(double targetInches, double maxSpeed, double timeoutMs) {
+        constexpr double maxAccelStep = 5.0;
         const auto stopDrivetrain = [] {
                 devices.MGroups.DT_L.set(0);
                 devices.MGroups.DT_R.set(0);
@@ -211,6 +226,7 @@ void driveInches(double targetInches, double maxSpeed, double timeoutMs) {
 
         double integral = 0.0;
         double previousError = targetInches;
+        double appliedBasePower = 0.0;
         std::uint32_t previousTime = startTime;
         std::uint32_t settledSince = 0;
         bool settling = false;
@@ -229,7 +245,8 @@ void driveInches(double targetInches, double maxSpeed, double timeoutMs) {
                         if (!settling) {
                                 settledSince = now;
                                 settling = true;
-                        } else if (now - settledSince >= odomSettleTimeMs) {
+                        } else if (now - settledSince >= odomSettleTimeMs &&
+                                   std::abs(appliedBasePower) <= maxAccelStep) {
                                 break;
                         }
                         integral = 0.0;
@@ -242,17 +259,24 @@ void driveInches(double targetInches, double maxSpeed, double timeoutMs) {
                             -speedLimit, speedLimit);
                 }
 
+                appliedBasePower += clampValue(
+                    basePower - appliedBasePower, -maxAccelStep, maxAccelStep);
+
                 const double currentImuRotationDeg = devices.Sensors.IMU->get_rotation();
                 const double headingErrorDeg = startImuRotationDeg - currentImuRotationDeg;
                 const double headingCorrection = clampValue(
                     headingKp * headingErrorDeg,
                     -headingCorrectionLimit, headingCorrectionLimit);
                 const double correctionDirection =
-                    basePower == 0.0 ? driveDirection : (basePower < 0.0 ? -1.0 : 1.0);
+                    appliedBasePower == 0.0
+                        ? driveDirection
+                        : (appliedBasePower < 0.0 ? -1.0 : 1.0);
                 const double leftPower = clampValue(
-                    basePower + correctionDirection * headingCorrection, -speedLimit, speedLimit);
+                    appliedBasePower + correctionDirection * headingCorrection,
+                    -speedLimit, speedLimit);
                 const double rightPower = clampValue(
-                    basePower - correctionDirection * headingCorrection, -speedLimit, speedLimit);
+                    appliedBasePower - correctionDirection * headingCorrection,
+                    -speedLimit, speedLimit);
 
                 devices.MGroups.DT_L.set(static_cast<int>(std::lround(leftPower)));
                 devices.MGroups.DT_R.set(static_cast<int>(std::lround(rightPower)));
@@ -266,7 +290,7 @@ void driveInches(double targetInches, double maxSpeed, double timeoutMs) {
 }
 
 void Robot::move(double inches, double maxSpeed, double timeoutMs) {
-        driveInches(inches * 3.0, maxSpeed, timeoutMs);
+        driveInches(inches, maxSpeed, timeoutMs);
 }
 
 void Robot::turn(double degrees, double maxSpeed, double timeoutMs) {

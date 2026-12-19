@@ -37,7 +37,7 @@ void toggle_auton() {
 
         devices.Motors.MOTOR_SCORE_ROLL.set(127);
 
-        robot.move(-4, 110, 1000);
+        robot.move(-7, 110, 1000);
         
         devices.Motors.MOTOR_CASCADE_11WR.set(127);
         devices.Motors.MOTOR_CASCADE_11WL.set(127);
@@ -46,9 +46,11 @@ void toggle_auton() {
         devices.Motors.MOTOR_CASCADE_11WL.set(0);
 
 
-        robot.move(5, 110, 1000);
-        robot.move(-4, 110, 1000);
-        robot.move(5, 110, 1000);
+        robot.move(9, 110, 1000);
+        robot.move(-10, 110, 1000);
+        robot.move(13, 110, 1000);
+        robot.move(-15, 110, 1500);
+
 
 
         // // Start the cascade, then immediately begin moving. Both commands run
@@ -531,7 +533,7 @@ void turn_test() {
         isAuton = true;
 
         robot.move(-10, 127, 2000);
-        
+
         isAuton = false;
 }
 
