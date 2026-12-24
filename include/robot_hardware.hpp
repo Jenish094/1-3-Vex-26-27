@@ -24,11 +24,9 @@ enum StandardPorts : pros_standard_port
         // Sensors
         IMU_PORT = 7,
         LEFT_ODOM_PORT = 8,     // 2in
-        RIGHT_ODOM_PORT = 9,    // 2in
+        CHAINBAR_ROTATION_PORT = 9,
         BACK_ODOM_PORT = 10,    // 2in
         LIFT_ROTATION_PORT = 11,
-        LEFT_DISTANCE_PORT = 12,
-        RIGHT_DISTANCE_PORT = 13,
         OPTICAL_LEFT_PORT = 14,
         OPTICAL_RIGHT_PORT = 15,
         AI_VISION_PORT = 16,
@@ -37,16 +35,13 @@ enum StandardPorts : pros_standard_port
         LIFT_LEFT_PORT = 17,    // 11W
         LIFT_RIGHT_PORT = 18,   // 11W
         TOGGLE_LEFT_PORT = 19,  // 5.5W
-        TOGGLE_RIGHT_PORT = 20  // 5.5W
+        TOGGLE_RIGHT_PORT = 20, // 5.5W
+        CHAINBAR_MOTOR_PORT = 21 // 11W
 };
 
 enum ThreeWire : pros_adi_port
 {
-
-        BRAKE_PORT = 'A',
-        CLAW_PORT = 'B',
-        LEFT_LIMIT_PORT = 'C',
-        RIGHT_LIMIT_PORT = 'D'
+        CLAW_PORT = 'B'
 };
 
 struct MWrap
@@ -145,6 +140,7 @@ struct Hardware
                 MWrap LIFT_RIGHT;
                 MWrap TOGGLE_LEFT;
                 MWrap TOGGLE_RIGHT;
+                MWrap CHAINBAR_FLIP;
         } Motors;
 
         struct
@@ -155,7 +151,6 @@ struct Hardware
 
         struct
         {
-                std::unique_ptr<pros::adi::Pneumatics> BRAKE;
                 std::unique_ptr<pros::adi::Pneumatics> CLAW;
         } Pneumatics;
 
@@ -163,16 +158,12 @@ struct Hardware
         {
                 std::unique_ptr<pros::Imu> IMU;
                 std::unique_ptr<pros::Rotation> LEFT_ODOM;
-                std::unique_ptr<pros::Rotation> RIGHT_ODOM;
                 std::unique_ptr<pros::Rotation> BACK_ODOM;
                 std::unique_ptr<pros::Rotation> LIFT_ROTATION;
-                std::unique_ptr<pros::Distance> LEFT_DISTANCE;
-                std::unique_ptr<pros::Distance> RIGHT_DISTANCE;
+                std::unique_ptr<pros::Rotation> CHAINBAR_ROTATION;
                 std::unique_ptr<pros::Optical> OPTICAL_LEFT;
                 std::unique_ptr<pros::Optical> OPTICAL_RIGHT;
                 std::unique_ptr<pros::AIVision> AI_VISION;
-                std::unique_ptr<pros::adi::DigitalIn> LEFT_LIMIT;
-                std::unique_ptr<pros::adi::DigitalIn> RIGHT_LIMIT;
         } Sensors;
 
         std::unique_ptr<pros::Controller> PRIMARY_CONTROLLER;

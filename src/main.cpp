@@ -1,5 +1,6 @@
 #include "main.h"
 #include "lemlib/lemlib.hpp"
+#include "pid_tuning.hpp"
 #include "robot_hardware.hpp"
 #include "sensor.h"
 
@@ -30,9 +31,11 @@ void initialize() {
 	pros::lcd::initialize();
 	pros::lcd::set_text(1, "1/3");
 	devices.init();
-	if (!lemLibInit()) {
+	const bool lemLibReady = lemLibInit();
+	if (!lemLibReady) {
 		pros::lcd::set_text(2, "LemLib initialization failed");
 	}
+	initializePidTuningSelector(lemLibReady);
 }
 
 

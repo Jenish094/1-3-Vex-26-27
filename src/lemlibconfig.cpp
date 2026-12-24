@@ -8,7 +8,6 @@ namespace {
 constexpr Length tracking_wheel_diameter = 2_in;
 // Temporary offsets adapted from the template; tune these to the measured wheel positions.
 constexpr Length left_tracking_wheel_offset = -3.75_in;
-constexpr Length right_tracking_wheel_offset = 3.75_in;
 constexpr Length back_tracking_wheel_offset = -1.6_in;
 
 lemlib::TrackingWheelOdometry* odometry = nullptr;
@@ -73,12 +72,10 @@ bool lemLibInit() {
 
     static lemlib::TrackingWheel left_wheel(
         left_encoder.get(), tracking_wheel_diameter, left_tracking_wheel_offset);
-    static lemlib::TrackingWheel right_wheel(
-        right_encoder.get(), tracking_wheel_diameter, right_tracking_wheel_offset);
     static lemlib::TrackingWheel back_wheel(
         back_encoder.get(), tracking_wheel_diameter, back_tracking_wheel_offset);
     static lemlib::TrackingWheelOdometry odometry_instance(
-        {imu.get()}, {&left_wheel, &right_wheel}, {&back_wheel});
+        {imu.get()}, {&left_wheel}, {&back_wheel});
 
     odometry = &odometry_instance;
     odometry->setPose({0_in, 0_in, 0_stDeg});

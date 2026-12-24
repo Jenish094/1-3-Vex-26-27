@@ -7,7 +7,6 @@
 
 extern std::unique_ptr<lemlib::V5InertialSensor> imu;
 extern std::unique_ptr<lemlib::V5RotationSensor> left_encoder;
-extern std::unique_ptr<lemlib::V5RotationSensor> right_encoder;
 extern std::unique_ptr<lemlib::V5RotationSensor> back_encoder;
 
 bool initializeLemLibSensors();
