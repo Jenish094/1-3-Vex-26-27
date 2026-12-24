@@ -27,8 +27,8 @@ enum StandardPorts : pros_standard_port
         CHAINBAR_ROTATION_PORT = 9,
         BACK_ODOM_PORT = 10,    // 2in
         LIFT_ROTATION_PORT = 11,
-        OPTICAL_LEFT_PORT = 14,
-        OPTICAL_RIGHT_PORT = 15,
+        OPTICAL_LEFT_PORT = 14, // maybe left and right or just one
+        OPTICAL_RIGHT_PORT = 15, // ^^^
         AI_VISION_PORT = 16,
 
         // Other Motors
@@ -41,7 +41,8 @@ enum StandardPorts : pros_standard_port
 
 enum ThreeWire : pros_adi_port
 {
-        CLAW_PORT = 'B'
+        CLAW_PORT = 'A',
+        LOADCLEAR_PORT = 'B'
 };
 
 struct MWrap
